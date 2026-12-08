@@ -13,10 +13,13 @@
 
 	const C = NcModernView.computed;
 
-	// a command (fn + fn.canExecute) built from another command, with an extra condition
+	// a command (fn + fn.canExecute) built from another command, with an extra condition.
+	// Since 3.2.x core's reading pane has plain methods for edit and up/down (no canExecute):
+	// those are always executable, so only the extra condition applies.
+	const canRun = cmd => ('function' === typeof cmd?.canExecute ? cmd.canExecute() : 'function' === typeof cmd);
 	const guard = (label, when, cmd) => {
 		const fn = (...args) => fn.canExecute() && cmd(...args);
-		fn.canExecute = C(label, () => !!(when() && cmd?.canExecute?.()), false);
+		fn.canExecute = C(label, () => !!(when() && canRun(cmd)), false);
 		return fn;
 	};
 
@@ -35,7 +38,8 @@
 		// "select all in this folder" (js/select-all.js) counts the whole folder
 		m.checkedText = C('bar checked text', () => NcModernView.t('N_SELECTED',
 			{ N: (NcModernView.selectAll?.size() || m.checkedCount()).toLocaleString() }), '');
-		m.busy = C('bar busy', () => !!(store.isLoading?.() || V.messageListOrViewLoading?.()), false);
+		// messageLoadingThrottle is core's MessageUserStore.loading (the opened message loading)
+		m.busy = C('bar busy', () => !!(store.isLoading?.() || V.messageLoadingThrottle?.()), false);
 
 		// one-message actions
 		m.reply = guard('reply', m.single, V.replyCommand);
@@ -79,6 +83,9 @@
 		m.emlLink = C('bar eml', () => message()?.downloadLink?.() || '#', '#');
 		m.rawLink = C('bar raw', () => message()?.viewRaw?.() || '#', '#');
 		m.unsubscribeLink = C('bar unsubscribe', () => V.firstUnsubsribeLink?.() || '', '');
+		// core's unsubscribe() does RFC 8058 one-click on the server and returns true (follow the
+		// link) when the message has no one-click header
+		m.unsubscribe = (...args) => ('function' === typeof V.unsubscribe ? V.unsubscribe(...args) : true);
 		m.canViewHtml = C('bar html', () => !!(message()?.html?.() && !message()?.isHtml?.()), false);
 		m.canViewPlain = C('bar plain', () => !!message()?.isHtml?.(), false);
 		m.canSaveAttachmentsToNextcloud = C('bar nc att', () => !!V.saveNextcloud && !!V.mvAttCount?.(), false);

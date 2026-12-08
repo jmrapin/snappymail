@@ -24,7 +24,7 @@
 			</div>
 		</span>
 	</div>
-	<a class="mv-btn mv-primary buttonEdit" data-mv-ovf="2" data-bind="visible: isDraftFolder(), command: editCommand" data-i18n="[title]MESSAGE/BUTTON_EDIT"><i class="mi mi-edit"></i></a>
+	<a class="mv-btn mv-primary buttonEdit" data-mv-ovf="2" data-bind="visible: isDraftFolder(), click: editCommand" data-i18n="[title]MESSAGE/BUTTON_EDIT"><i class="mi mi-edit"></i></a>
 	<span class="mv-sep mv-dup" data-bind="visible: message"></span>
 	<div class="mv-group" data-bind="visible: message">
 		<a class="mv-btn mv-dup" data-mv-ovf="7" data-bind="visible: archiveAllowed, command: archiveCommand" data-i18n="[title]GLOBAL/TO_ARCHIVE"><i class="mi mi-archive"></i></a>
@@ -32,12 +32,12 @@
 		<a class="mv-btn mv-dup" data-mv-ovf="8" data-bind="visible: isSpamFolder, command: notSpamCommand" data-i18n="[title]GLOBAL/NOT_SPAM"><i class="mi mi-mark-email-read"></i></a>
 		<a class="mv-btn mv-danger mv-dup" data-mv-ovf="6" data-bind="visible: !canBeUndeleted(), command: deleteCommand" data-i18n="[title]GLOBAL/DELETE"><i class="mi mi-delete"></i></a>
 		<a class="mv-btn" data-mv-ovf="6" data-bind="visible: canBeUndeleted, command: undeleteCommand" data-i18n="[title]GLOBAL/UNDELETE"><i class="mi mi-delete mv-rotate"></i></a>
-		<a class="mv-btn mv-dup" data-mv-ovf="9" data-bind="command: moveCommand" data-i18n="[title]GLOBAL/MOVE_TO"><i class="mi mi-drive-file-move"></i><i class="mi mi-arrow-drop-down mv-dd-caret"></i></a>
+		<a class="mv-btn mv-dup" data-mv-ovf="9" data-bind="click: moveCommand" data-i18n="[title]GLOBAL/MOVE_TO"><i class="mi mi-drive-file-move"></i><i class="mi mi-arrow-drop-down mv-dd-caret"></i></a>
 	</div>
 	<span class="mv-spacer"></span>
 	<div class="mv-group" data-bind="visible: message">
-		<a class="mv-btn buttonUp" data-mv-ovf="3" data-bind="command: goUpCommand" data-i18n="[title]MESSAGE/BUTTON_THREAD_PREV"><i class="mi mi-chevron-left"></i></a>
-		<a class="mv-btn buttonDown" data-mv-ovf="3" data-bind="command: goDownCommand" data-i18n="[title]MESSAGE/BUTTON_THREAD_NEXT"><i class="mi mi-chevron-right"></i></a>
+		<a class="mv-btn buttonUp" data-mv-ovf="3" data-bind="click: goUpCommand" data-i18n="[title]MESSAGE/BUTTON_THREAD_PREV"><i class="mi mi-chevron-left"></i></a>
+		<a class="mv-btn buttonDown" data-mv-ovf="3" data-bind="click: goDownCommand" data-i18n="[title]MESSAGE/BUTTON_THREAD_NEXT"><i class="mi mi-chevron-right"></i></a>
 	</div>
 	<div class="btn-group mv-more" data-bind="visible: message, registerBootstrapDropdown: true, initDom: actionsMenu">
 		<a class="mv-btn dropdown-toggle" id="more-view-dropdown-id" href="#" tabindex="-1" data-i18n="[title]GLOBAL/MORE"><i class="mi mi-menu"></i></a>
@@ -52,17 +52,20 @@
 				</li>
 			</div>
 			<div class="dividerbar">
-				<li role="presentation">
+				<li role="presentation" data-bind="visible: !message()?.isUnseen()">
 					<a href="#" tabindex="-1" data-bind="click: setUnseen"><i class="mi mi-mark-email-unread"></i><span data-i18n="MESSAGE_LIST/MENU_UNSET_SEEN"></span></a>
 				</li>
+				<li role="presentation" data-bind="visible: message()?.isUnseen()">
+					<a href="#" tabindex="-1" data-bind="click: setSeen"><i class="mi mi-mark-email-read"></i><span data-i18n="MESSAGE_LIST/MENU_SET_SEEN"></span></a>
+				</li>
 				<li role="presentation">
-					<a href="#" tabindex="-1" data-bind="command: copyCommand"><i class="mi mi-content-copy"></i><span data-i18n="GLOBAL/COPY_TO"></span></a>
+					<a href="#" tabindex="-1" data-bind="click: copyCommand"><i class="mi mi-content-copy"></i><span data-i18n="GLOBAL/COPY_TO"></span></a>
 				</li>
 				<li role="presentation">
 					<a href="#" tabindex="-1" data-bind="command: deleteWithoutMoveCommand"><i class="mi mi-delete"></i><span data-i18n="MESSAGE_LIST/BUTTON_DELETE_WITHOUT_MOVE"></span></a>
 				</li>
 				<li role="presentation" data-bind="visible: firstUnsubsribeLink">
-					<a target="_blank" href="#" tabindex="-1" data-bind="attr: { href: firstUnsubsribeLink }"><i class="mi mi-unsubscribe"></i><span data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></span></a>
+					<a target="_blank" href="#" tabindex="-1" data-bind="attr: { href: firstUnsubsribeLink }, click: unsubscribe"><i class="mi mi-unsubscribe"></i><span data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></span></a>
 				</li>
 			</div>
 			<!-- ko if: tagsAllowed -->

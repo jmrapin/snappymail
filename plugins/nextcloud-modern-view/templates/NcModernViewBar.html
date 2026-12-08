@@ -74,7 +74,7 @@
 	<menu class="dropdown-menu right-edge mv-menu" role="menu" aria-labelledby="mv-bar-more-toggle">
 		<div class="mv-ovf-menu"></div>
 		<div>
-			<li role="presentation" data-bind="visible: unsubscribeLink"><a target="_blank" href="#" tabindex="-1" data-bind="css: { disabled: !single() }, attr: { href: unsubscribeLink }"><i class="mi mi-unsubscribe"></i><span data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></span></a></li>
+			<li role="presentation" data-bind="visible: unsubscribeLink"><a target="_blank" href="#" tabindex="-1" data-bind="css: { disabled: !single() }, attr: { href: unsubscribeLink }, click: unsubscribe"><i class="mi mi-unsubscribe"></i><span data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></span></a></li>
 			<li role="presentation" data-bind="visible: canViewHtml"><a href="#" tabindex="-1" data-bind="click: viewHtml"><i class="mi mi-visibility"></i><span data-i18n="MESSAGE/HTML_VIEW"></span></a></li>
 			<li role="presentation" data-bind="visible: canViewPlain"><a href="#" tabindex="-1" data-bind="click: viewPlain"><i class="mi mi-article"></i><span data-i18n="MESSAGE/PLAIN_VIEW"></span></a></li>
 			<li role="presentation" data-bind="visible: hasMessage"><a href="#" tabindex="-1" data-bind="css: { disabled: !single() }, click: swapColors"><i class="mi mi-visibility"></i><span data-i18n="MESSAGE/SWAP_COLORS"></span></a></li>

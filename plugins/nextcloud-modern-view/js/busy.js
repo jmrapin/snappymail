@@ -3,7 +3,7 @@
  *
  * mvBusy is true while SnappyMail works for that panel (core's own loading states):
  *  - message list: messageList.isLoading()  (folder load, refresh, after archive/delete/move)
- *  - reading pane: messageListOrViewLoading()  (list or the opened message loading)
+ *  - reading pane: the list loading, or messageLoadingThrottle() (the opened message loading)
  * The toolbars get the class mv-busy: an animated line under the toolbar and a spinning Refresh
  * (css/busy.css). Pressed feedback on every button is pure CSS.
  */
@@ -27,7 +27,9 @@
 	});
 
 	NcModernView.onView('MailMessageView', view => {
-		view.mvBusy = NcModernView.computed('mvBusy (view)', () => !!view.messageListOrViewLoading?.(), false);
+		// core 3.2 dropped the view's messageListOrViewLoading(): same test from its two parts
+		view.mvBusy = NcModernView.computed('mvBusy (view)',
+			() => !!(rl.app.messageList?.isLoading?.() || view.messageLoadingThrottle?.()), false);
 	});
 
 })(window.rl);

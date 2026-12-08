@@ -163,6 +163,6 @@
 	NcModernView.onBuild('MailMessageList', (view, dom) =>
 		NcModernView.hookMove(dom?.querySelector('.mv-list-toolbar [data-bind*="command: moveCommand"]')));
 	NcModernView.onBuild('MailMessageView', (view, dom) =>
-		NcModernView.hookMove(dom?.querySelector('.mv-toolbar [data-bind*="command: moveCommand"]')));
+		NcModernView.hookMove(dom?.querySelector('.mv-toolbar [data-bind*="click: moveCommand"]')));
 
 })(window.rl);

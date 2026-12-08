@@ -20,9 +20,9 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.5',
-		RELEASE  = '2026-11-19',
-		REQUIRED = '3.0.1',
+		VERSION  = '0.5.1',
+		RELEASE  = '2026-12-08',
+		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
 		LICENSE  = 'MIT',
 		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, sender verification shield, attachment cards, modern compose window, narrow-window layouts, select all in a folder';
