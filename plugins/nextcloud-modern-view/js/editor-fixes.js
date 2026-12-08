@@ -1,12 +1,10 @@
 /**
- * Nextcloud Modern View: fixes for two core editor bugs (vendors/squire2 + dev/External/SquireUI.js),
- * both candidates for upstream. libs.js (Squire, SquireUI) loads before plugins, so the prototypes
- * can be patched here.
+ * Nextcloud Modern View: fixes for two core editor bugs (vendors/squire2), both candidates for
+ * upstream. libs.js (Squire) loads before plugins, so the prototype can be patched here.
  *
- * 1. Lists, quote, indent do nothing, colours hit the whole message, after typing above the
- *    signature: SquireUI.execCommand('insertSignature') puts two bare <br> into the editor root.
- *    Squire needs every root child to be a block, so typed text lands outside any block. Here
- *    they become empty <div> lines, like the ones Squire makes on Enter.
+ * (1. The bare <br> that SquireUI's insertSignature put into the editor root is fixed in core,
+ *    dev/External/SquireUI.js, which now inserts empty <div> lines and puts the cursor above a
+ *    signature inserted before the quote.)
  *
  * 2. Background / text colour on a whole text node: SnappyMail's Squire.setAttribute() then styles
  *    the node's PARENT (a whole line, or the editor itself when the text has no block, hence the
@@ -20,31 +18,10 @@
  * fixed in vendors/squire2/dist/squire-raw.js, inlineNodeNames, as upstream Squire has it.)
  */
 (() => {
-	const Squire = window.Squire, SquireUI = window.SquireUI;
-	if (!Squire?.prototype?.setAttribute || !SquireUI?.prototype?.execCommand) {
+	const Squire = window.Squire;
+	if (!Squire?.prototype?.setAttribute) {
 		return;
 	}
-
-	// 1.
-	const execCommand = SquireUI.prototype.execCommand;
-	SquireUI.prototype.execCommand = function (cmd, ...args) {
-		const result = execCommand.call(this, cmd, ...args);
-		if ('insertSignature' === cmd && 'plain' !== this.mode) {
-			try {
-				const root = this.squire?.getRoot?.();
-				root?.querySelector(':scope > div.rl-signature') && [...root.children]
-					.filter(node => 'BR' === node.nodeName)
-					.forEach(br => {
-						const line = document.createElement('div');
-						br.replaceWith(line);
-						line.append(br);
-					});
-			} catch (err) {
-				console.error('[modern-view] signature fix:', err);
-			}
-		}
-		return result;
-	};
 
 	// 3. A selection dragged to the end of a line usually ends at the START of the next line;
 	// Squire then takes that line too (an extra empty bullet). Like Word, a line the selection only
