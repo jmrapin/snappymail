@@ -4,6 +4,7 @@ namespace RainLoop\Actions;
 
 use RainLoop\Enumerations\Capa;
 use RainLoop\Exceptions\ClientException;
+use RainLoop\Providers\Storage\Enumerations\StorageType;
 
 trait Contacts
 {
@@ -34,7 +35,7 @@ trait Contacts
 		return $this->oAddressBookProvider;
 	}
 
-	public function DoSaveContactsSyncData() : array
+	public function DoSaveContactsSyncData(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -59,7 +60,7 @@ trait Contacts
 		return $this->DefaultResponse($bResult);
 	}
 
-	public function DoTestContactsSyncData() : array
+	public function DoTestContactsSyncData(): array
 	{
 		if (!$this->GetCapa(Capa::CONTACTS)) {
 			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'Disallowed');
@@ -72,15 +73,6 @@ trait Contacts
 			$mData = $this->getContactsSyncData($oAccount);
 			$sPassword = isset($mData['Password']) ? $mData['Password'] : '';
 		}
-		$sPasswordHMAC = null;
-		if ($sPassword) {
-			$oMainAccount = $this->getMainAccountFromToken();
-			$sPassword = \SnappyMail\Crypt::EncryptToJSON($sPassword, $oMainAccount->CryptKey());
-			if ($sPassword) {
-				$sPasswordHMAC = \hash_hmac('sha1', $sPassword, $oMainAccount->CryptKey());
-			}
-		}
-
 		$oDriver = $this->fabrica('address-book', $oAccount);
 		if (!$oDriver) {
 			throw new ClientException(\RainLoop\Notifications::ContactsSyncError, null, 'No driver');
@@ -90,8 +82,7 @@ trait Contacts
 			'Mode' => 2, // readonly
 			'User' => $this->GetActionParam('User', ''),
 			'Password' => $sPassword,
-			'Url' => $this->GetActionParam('Url', ''),
-			'PasswordHMAC' => $sPasswordHMAC
+			'Url' => $this->GetActionParam('Url', '')
 		]);
 
 		$oClient = $oDriver->getDavClient();
@@ -107,7 +98,7 @@ trait Contacts
 		return $this->TrueResponse();
 	}
 
-	public function DoContactsSync() : array
+	public function DoContactsSync(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 		$oAddressBookProvider = $this->AddressBookProvider($oAccount);
@@ -123,7 +114,7 @@ trait Contacts
 		return $this->TrueResponse();
 	}
 
-	public function DoContacts() : array
+	public function DoContacts(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -151,7 +142,7 @@ trait Contacts
 		));
 	}
 
-	public function DoContactsDelete() : array
+	public function DoContactsDelete(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 		$aUids = \explode(',', (string) $this->GetActionParam('uids', ''));
@@ -166,7 +157,7 @@ trait Contacts
 		return $this->DefaultResponse($bResult);
 	}
 
-	public function DoContactSave() : array
+	public function DoContactSave(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -196,7 +187,7 @@ trait Contacts
 		));
 	}
 
-	public function UploadContacts(?array $aFile, int $iError) : array
+	public function UploadContacts(?array $aFile, int $iError): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -265,17 +256,17 @@ trait Contacts
 		$aData['PasswordHMAC'] = $aData['Password'] ? \hash_hmac('sha1', $aData['Password'], $oMainAccount->CryptKey()) : null;
 		return $this->StorageProvider()->Put(
 			$oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'contacts_sync',
 			\json_encode($aData)
 		);
 	}
 
-	protected function getContactsSyncData(\RainLoop\Model\Account $oAccount) : ?array
+	protected function getContactsSyncData(\RainLoop\Model\Account $oAccount): ?array
 	{
 //		$oAccount = $this->getAccountFromToken();
 		$sData = $this->StorageProvider()->Get($oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'contacts_sync'
 		);
 		if (!empty($sData)) {
@@ -306,7 +297,7 @@ trait Contacts
 		return null;
 	}
 
-	public function RawContactsVcf() : bool
+	public function RawContactsVcf(): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -322,7 +313,7 @@ trait Contacts
 			$oAddressBookProvider->Export('vcf') : false;
 	}
 
-	public function RawContactsCsv() : bool
+	public function RawContactsCsv(): bool
 	{
 		$oAccount = $this->getAccountFromToken();
 

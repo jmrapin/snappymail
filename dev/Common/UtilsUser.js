@@ -10,7 +10,7 @@ import { SettingsUserStore } from 'Stores/User/Settings';
 import * as Local from 'Storage/Client';
 import { ThemeStore } from 'Stores/Theme';
 import Remote from 'Remote/User/Fetch';
-import { attachmentDownload } from 'Common/Links';
+import { attachmentDownload, mailBox } from 'Common/Links';
 
 import { AccountModel } from 'Model/Account';
 import { IdentityModel } from 'Model/Identity';
@@ -39,7 +39,7 @@ loadAccountsAndIdentities = () => {
 	AccountUserStore.loading(true);
 	IdentityUserStore.loading(true);
 
-	Remote.request('AccountsAndIdentities', (iError, oData) => {
+	Remote.fetch('AccountsAndIdentities', (iError, oData) => {
 		AccountUserStore.loading(false);
 		IdentityUserStore.loading(false);
 
@@ -49,7 +49,11 @@ loadAccountsAndIdentities = () => {
 				? items.map(oValue => new AccountModel(oValue.email, oValue.name))
 				: []
 			);
-			AccountUserStore.unshift(new AccountModel(SettingsGet('mainEmail'), '', false));
+			// mainAccountName is the login identity's display name, resolved by
+			// the server against the main account. It cannot be read from
+			// IdentityUserStore here, which holds the active account's identities.
+			AccountUserStore.unshift(new AccountModel(SettingsGet('mainEmail'),
+				SettingsGet('mainAccountName') || '', false));
 
 			items = oData.Result.Identities;
 			IdentityUserStore(isArray(items)
@@ -250,7 +254,7 @@ setLayoutResizer = (source, sClientSideKeyName, mode) =>
 					(value == SettingsGet('Resizer' + prop)) || save({['Resizer' + prop]: value});
 				},
 				cssint = s => {
-					let value = getComputedStyle(source, null)[s].replace('px', '');
+					let value = getComputedStyle(source)[s].replace('px', '');
 					if (value.includes('%')) {
 						value = source.parentElement['offset'+resizer.mode]
 							* value.replace('%', '') / 100;
@@ -347,6 +351,21 @@ setRouteMessage = () => {
 	} else {
 		MessageUserStore.message(null);
 	}
+},
+
+unrouteMessage = () => {
+	MessageUserStore.message(null);
+	// The address bar still named the message that just closed, so a reload
+	// or a shared link would have reopened it. Replace rather than push: the
+	// entry this is undoing was pushed when the message opened, so Back still
+	// goes back to wherever the reader came from.
+	const folder = FolderUserStore.currentFolder();
+	folder && hasher.replaceHash(mailBox(
+		folder.fullNameHash,
+		mailRoute.page(),
+		mailRoute.search(),
+		mailRoute.threadUid()
+	));
 },
 
 populateMessageBody = (oMessage, popup) => {

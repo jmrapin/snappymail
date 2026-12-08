@@ -1,20 +1,21 @@
 <?php
 
-use \RainLoop\Exceptions\ClientException;
-use \RainLoop\Model\Account;
-use \RainLoop\Model\MainAccount;
+use RainLoop\Exceptions\ClientException;
+use RainLoop\Model\Account;
+use RainLoop\Model\MainAccount;
+use RainLoop\Providers\Storage\Enumerations\StorageType;
 
 class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME     = 'Two Factor Authentication',
-		VERSION  = '2.19.0',
+		VERSION  = '2.20.0',
 		RELEASE  = '2024-03-29',
 		REQUIRED = '2.36.0',
 		CATEGORY = 'Login',
 		DESCRIPTION = 'Provides support for TOTP 2FA';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->UseLangs(true);
 
@@ -35,7 +36,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addTemplate('templates/PopupsTwoFactorAuthTest.html');
 	}
 
-	public function configMapping() : array
+	public function configMapping(): array
 	{
 		return [
 			\RainLoop\Plugins\Property::NewInstance("force_two_factor_auth")
@@ -95,7 +96,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 	 * copy it. While it is enabled, these now need a current code or backup code,
 	 * as login does. A used backup code is spent.
 	 */
-	private function requireCurrentCode(MainAccount $oAccount) : void
+	private function requireCurrentCode(MainAccount $oAccount): void
 	{
 		$aData = $this->getTwoFactorInfo($oAccount);
 		if (empty($aData['IsSet']) || empty($aData['Enable']) || empty($aData['Secret'])) {
@@ -116,7 +117,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		throw new ClientException(\RainLoop\Notifications::AuthError);
 	}
 
-	public function DoGetTwoFactorInfo() : array
+	public function DoGetTwoFactorInfo(): array
 	{
 		$oAccount = $this->getMainAccountFromToken();
 
@@ -127,7 +128,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $this->jsonResponse(__FUNCTION__, $this->getTwoFactorInfo($oAccount, true));
 	}
 
-	public function DoCreateTwoFactorSecret() : array
+	public function DoCreateTwoFactorSecret(): array
 	{
 		$oAccount = $this->getMainAccountFromToken();
 
@@ -146,7 +147,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$aCodes = \array_map(fn() => \random_int(100000000, 899999999), \array_fill(0, 8, null));
 
 		$this->StorageProvider()->Put($oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'two_factor',
 			\json_encode(array(
 				'User' => $sEmail,
@@ -160,7 +161,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $this->jsonResponse(__FUNCTION__, $this->getTwoFactorInfo($oAccount));
 	}
 
-	private static function getQRCode(MainAccount $oAccount, string $secret) : string
+	private static function getQRCode(MainAccount $oAccount, string $secret): string
 	{
 		$email = \rawurlencode($oAccount->Email());
 //		$issuer = \rawurlencode(\RainLoop\Api::Config()->Get('webmail', 'title', 'SnappyMail'));
@@ -172,7 +173,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $QR->__toString();
 	}
 
-	public function DoShowTwoFactorSecret() : array
+	public function DoShowTwoFactorSecret(): array
 	{
 		$oAccount = $this->getMainAccountFromToken();
 
@@ -190,7 +191,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $this->jsonResponse(__FUNCTION__, $aResult);
 	}
 
-	public function DoEnableTwoFactor() : array
+	public function DoEnableTwoFactor(): array
 	{
 		$oAccount = $this->getMainAccountFromToken();
 
@@ -214,7 +215,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$mData = $this->getTwoFactorInfo($oAccount);
 		if (isset($mData['Secret'], $mData['BackupCodes'])) {
 			$bResult = $this->StorageProvider()->Put($oAccount,
-				\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+				StorageType::CONFIG,
 				'two_factor',
 				\json_encode(array(
 					'User' => $sEmail,
@@ -228,7 +229,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $this->jsonResponse(__FUNCTION__, $bResult);
 	}
 
-	public function DoVerifyTwoFactorCode() : array
+	public function DoVerifyTwoFactorCode(): array
 	{
 		$oAccount = $this->getMainAccountFromToken();
 
@@ -245,7 +246,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 			$this->TwoFactorAuthProvider($oAccount)->VerifyCode($sSecret, $sCode));
 	}
 
-	public function DoClearTwoFactorInfo() : array
+	public function DoClearTwoFactorInfo(): array
 	{
 		$oAccount = $this->getMainAccountFromToken();
 
@@ -256,28 +257,28 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->requireCurrentCode($oAccount);
 
 		$this->StorageProvider()->Clear($oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'two_factor'
 		);
 
 		return $this->jsonResponse(__FUNCTION__, $this->getTwoFactorInfo($oAccount, true));
 	}
 
-	protected function Logger() : \MailSo\Log\Logger
+	protected function Logger(): \MailSo\Log\Logger
 	{
 		return $this->Manager()->Actions()->Logger();
 	}
-	protected function getMainAccountFromToken() : MainAccount
+	protected function getMainAccountFromToken(): MainAccount
 	{
 		return $this->Manager()->Actions()->getMainAccountFromToken();
 	}
-	protected function StorageProvider() : \RainLoop\Providers\Storage
+	protected function StorageProvider(): \RainLoop\Providers\Storage
 	{
 		return $this->Manager()->Actions()->StorageProvider();
 	}
 
 	private $oTwoFactorAuthProvider = null;
-	protected function TwoFactorAuthProvider(MainAccount $oAccount) : ?TwoFactorAuthInterface
+	protected function TwoFactorAuthProvider(MainAccount $oAccount): ?TwoFactorAuthInterface
 	{
 		if (!$this->oTwoFactorAuthProvider) {
 			require __DIR__ . '/providers/interface.php';
@@ -287,7 +288,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $this->oTwoFactorAuthProvider;
 	}
 
-	protected function getTwoFactorInfo(MainAccount $oAccount, bool $bRemoveSecret = false) : array
+	protected function getTwoFactorInfo(MainAccount $oAccount, bool $bRemoveSecret = false): array
 	{
 		$sEmail = $oAccount->Email();
 
@@ -305,7 +306,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 			$aResult['User'] = $sEmail;
 
 			$sData = $this->StorageProvider()->Get($oAccount,
-				\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+				StorageType::CONFIG,
 				'two_factor'
 			);
 
@@ -338,14 +339,14 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return $aResult;
 	}
 
-	protected function removeBackupCodeFromTwoFactorInfo(MainAccount $oAccount, string $sCode) : bool
+	protected function removeBackupCodeFromTwoFactorInfo(MainAccount $oAccount, string $sCode): bool
 	{
 		if (!$oAccount || empty($sCode)) {
 			return false;
 		}
 
 		$sData = $this->StorageProvider()->Get($oAccount,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+			StorageType::CONFIG,
 			'two_factor'
 		);
 
@@ -359,7 +360,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 				$mData['BackupCodes'] = \trim(\preg_replace('/[^\d]+/', ' ', $sBackupCodes));
 
 				return $this->StorageProvider()->Put($oAccount,
-					\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+					StorageType::CONFIG,
 					'two_factor',
 					\json_encode($mData)
 				);
@@ -369,7 +370,7 @@ class TwoFactorAuthPlugin extends \RainLoop\Plugins\AbstractPlugin
 		return false;
 	}
 
-	private static function DecodeKeyValues(string $sData) : array
+	private static function DecodeKeyValues(string $sData): array
 	{
 		if (!\str_contains($sData, 'User')) {
 			$sData = \MailSo\Base\Utils::UrlSafeBase64Decode($sData);

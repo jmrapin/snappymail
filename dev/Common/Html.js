@@ -18,6 +18,50 @@ const
 		"'": '&#x27;'
 	},
 
+	getSize = (oElement, property) => {
+		let unit,
+			// Common desktop monitor is 110 PPI
+			ppi = 110,
+			value = (oElement.style[property] || '').toLowerCase(),
+			size = value.match(/([0-9.]+)\s*([a-z%]*)?/);
+		if (size) {
+			unit = size[2];
+			size = parseFloat(size[1]);
+			switch (unit)
+			{
+			case 'px':
+			case '':
+				return size;
+			case 'em':
+			case 'rem':
+			case '%':
+				// Just take a default of a 14px font
+				return size * 14;
+			case 'mm': size *= 10; // fallthrough
+			case 'cm': size *= 2.54; // fallthrough
+			case 'in':
+				return size * ppi;
+			case 'pt': size *= 12; // fallthrough
+			case 'pc':
+				return size * 6 * ppi;
+			case 'vw':
+			case 'vh':
+			case 'vmin':
+			case 'vmax':
+				// the most common minimum CSS viewport
+				return size * 320;
+			}
+		}
+		// font-size: math, xx-small=60%, x-small=75%, small=89%, medium=100%
+//		if ('auto' === value) {
+		return 14;
+/*
+		let size = getComputedStyle(oElement)[property];
+		console.log('CSS ' + property + ': ' + size);
+		return parseFloat(size);
+*/
+	},
+
 	keepTagContent = ['FORM','BUTTON','DATA'], // FONT
 
 	allowedTags = [
@@ -329,7 +373,7 @@ export const
 			// https://github.com/the-djmaze/snappymail/issues/1415
 			.replace(/<br>\s*<\/p>/gi,'</p>')
 			.trim();
-		html = ''; // eslint-disable-line no-useless-assignment
+		html = ''; // eslint-disable-line
 
 		// Strip all comments
 		const nodeIterator = document.createNodeIterator(tmpl.content, NodeFilter.SHOW_COMMENT);
@@ -532,9 +576,9 @@ export const
 							}
 						}
 						else if (detectHiddenImages
-							&& ((oStyle.maxHeight && 3 > pInt(oStyle.maxHeight)) // TODO: issue with 'in'
-								|| (oStyle.maxWidth && 3 > pInt(oStyle.maxWidth)) // TODO: issue with 'in'
-								|| (oStyle.width && 2 > pInt(oStyle.width))
+							&& ((oStyle.maxHeight && 3 > getSize(oElement, 'maxHeight'))
+								|| (oStyle.maxWidth && 3 > getSize(oElement, 'maxWidth'))
+								|| (oStyle.width && 2 > getSize(oElement, 'width'))
 								|| [
 									'email.microsoftemail.com/open',
 									'github.com/notifications/beacon/',
@@ -650,8 +694,7 @@ export const
 				}
 
 				// https://github.com/the-djmaze/snappymail/issues/1082
-				// Use getComputedStyle?
-				if (oStyle.fontSize && minFontSize > pInt(oStyle.fontSize)) {
+				if (oStyle.fontSize && minFontSize > getSize(oElement, 'fontSize')) {
 					oStyle.fontSize = minFontSize + "px";
 //					oStyle.setProperty('font-size', minFontSize + "px");
 				}

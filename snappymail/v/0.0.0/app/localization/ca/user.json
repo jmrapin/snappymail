@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Edita",
 		"BUTTON_UNSUBSCRIBE": "Cancel·la la subscripció a la llista",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Respon",
 		"BUTTON_REPLY_ALL": "Respon a tothom",
 		"BUTTON_FORWARD": "Reenvia",
@@ -259,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "No s’han pogut pujar tots els fitxers adjunts.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Encara s’estan pujant fitxers adjunts.",
 		"ALLOW_SPELLCHECK": "Activa el corrector ortogràfic del navegador",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Compose in a small window at the bottom right",
+		"BUTTON_FLOATING": "Small window",
+		"BUTTON_FULL_SIZE": "Large window",
 		"ALLOW_DRAFT_AUTOSAVE": "Desa l’esborrany automàticament",
 		"BUTTON_REQUEST_READ_RECEIPT": "Demana una confirmació de lectura",
 		"BUTTON_MARK_AS_IMPORTANT": "Marca com a important",

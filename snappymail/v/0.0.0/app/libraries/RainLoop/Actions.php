@@ -125,6 +125,8 @@ class Actions
 			} else if ('stderr' === $sLogFileName) {
 				$oDriver = new \MailSo\Log\Drivers\StderrStream();
 			} else {
+				// https://github.com/the-djmaze/snappymail/security/advisories/GHSA-9cmw-3ghj-9q55
+				$sLogFileName = \preg_replace('/\\.(php|pl|cgi|js|css|go|exe|dll|app|ipa|dmg)/', '.txt', $sLogFileName);
 				$sLogFileFullPath = \trim($this->oConfig->Get('logs', 'path', '')) ?: \APP_PRIVATE_DATA . 'logs';
 				\is_dir($sLogFileFullPath) || \mkdir($sLogFileFullPath, 0700, true);
 				$oDriver = new \MailSo\Log\Drivers\File($sLogFileFullPath . '/' . $this->compileLogFileName($sLogFileName));
@@ -608,7 +610,8 @@ class Actions
 						'AutoLogout' => (int) $oConfig->Get('defaults', 'autologout', 30),
 						'keyPassForget' => 15,
 						'AllowDraftAutosave' => (bool) $oConfig->Get('defaults', 'allow_draft_autosave', true),
-						'ContactsAutosave' => (bool) $oConfig->Get('defaults', 'contacts_autosave', true)
+						'ContactsAutosave' => (bool) $oConfig->Get('defaults', 'contacts_autosave', true),
+						'mainAccountName' => '',
 					],
 					// MainAccount or AdditionalAccount
 					$this->getAccountData($oAccount)
@@ -674,6 +677,8 @@ class Actions
 					$aResult['pgpSign'] = (bool) $oSettings->GetConf('pgpSign', false);
 					$aResult['pgpEncrypt'] = (bool) $oSettings->GetConf('pgpEncrypt', false);
 					$aResult['allowSpellcheck'] = (bool) $oSettings->GetConf('allowSpellcheck', $aResult['allowSpellcheck']);
+					$aResult['composeFloating'] = (bool) $oSettings->GetConf('composeFloating', false);
+					$aResult['autofillFrom'] = (bool) $oSettings->GetConf('autofillFrom', false);
 //					$aResult['allowCtrlEnterOnCompose'] = (bool) $oSettings->GetConf('allowCtrlEnterOnCompose', true);
 
 					$aResult['ViewHTML'] = (bool)$oSettings->GetConf('ViewHTML', $aResult['ViewHTML']);
@@ -689,6 +694,9 @@ class Actions
 					$aResult['simpleAttachmentsList'] = (bool)$oSettings->GetConf('simpleAttachmentsList', $aResult['simpleAttachmentsList']);
 					$aResult['listGrouped'] = (bool)$oSettings->GetConf('listGrouped', $aResult['listGrouped']);
 					$aResult['ContactsAutosave'] = (bool)$oSettings->GetConf('ContactsAutosave', $aResult['ContactsAutosave']);
+					// The account you log in with is not in the accounts list, so its
+					// name has nowhere else to live.
+					$aResult['mainAccountName'] = (string) $oSettings->GetConf('MainAccountName', '');
 					$aResult['MessagesPerPage'] = \max(10, \intval($oSettings->GetConf('MessagesPerPage', $aResult['MessagesPerPage']) ?: $aResult['MessagesPerPage']));
 					$aResult['messageNewWindow'] = (bool)$oSettings->GetConf('messageNewWindow', $aResult['messageNewWindow']);
 					$aResult['markdown'] = (bool)$oSettings->GetConf('markdown', $aResult['markdown']);
@@ -810,7 +818,7 @@ class Actions
 		return $this->DefaultResponse(APP_VERSION === (string)$this->GetActionParam('version', ''));
 	}
 
-	public function Upload(?array $aFile, int $iError): array
+	public function UploadAttachment(?array $aFile, int $iError): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -858,32 +866,32 @@ class Actions
 		if (!$aResult) {
 			$oConfig = $this->oConfig;
 			$aResult = array(
-				Capa::ADDITIONAL_ACCOUNTS   => (bool) $oConfig->Get('webmail', 'allow_additional_accounts', false),
-				Capa::ATTACHMENT_THUMBNAILS => (bool) $oConfig->Get('interface', 'show_attachment_thumbnail', true)
+				Capa::ADDITIONAL_ACCOUNTS->value   => (bool) $oConfig->Get('webmail', 'allow_additional_accounts', false),
+				Capa::ATTACHMENT_THUMBNAILS->value => (bool) $oConfig->Get('interface', 'show_attachment_thumbnail', true)
 					&& ($bAdmin
 						|| \extension_loaded('gd')
 						|| \extension_loaded('gmagick')
 						|| \extension_loaded('imagick')
 					),
-				Capa::ATTACHMENTS_ACTIONS => (bool) $oConfig->Get('capa', 'attachments_actions', false),
-				Capa::CONTACTS            => (bool) $oConfig->Get('contacts', 'enable', false),
-				Capa::DANGEROUS_ACTIONS   => (bool) $oConfig->Get('capa', 'dangerous_actions', true),
-				Capa::GNUPG               => (bool) $oConfig->Get('security', 'gnupg', true) && \SnappyMail\PGP\GnuPG::isSupported(),
-				Capa::IDENTITIES          => (bool) $oConfig->Get('webmail', 'allow_additional_identities', false),
-				Capa::OPENPGP             => (bool) $oConfig->Get('security', 'openpgp', true),
-				Capa::SIEVE               => false,
-				Capa::THEMES              => (bool) $oConfig->Get('webmail', 'allow_themes', false),
-				Capa::USER_BACKGROUND     => (bool) $oConfig->Get('webmail', 'allow_user_background', false),
-				'Kolab'                   => false, // See Kolab plugin
+				Capa::ATTACHMENTS_ACTIONS->value => (bool) $oConfig->Get('capa', 'attachments_actions', false),
+				Capa::CONTACTS->value            => (bool) $oConfig->Get('contacts', 'enable', false),
+				Capa::DANGEROUS_ACTIONS->value   => (bool) $oConfig->Get('capa', 'dangerous_actions', true),
+				Capa::GNUPG->value               => (bool) $oConfig->Get('security', 'gnupg', true) && \SnappyMail\PGP\GnuPG::isSupported(),
+				Capa::IDENTITIES->value          => (bool) $oConfig->Get('webmail', 'allow_additional_identities', false),
+				Capa::OPENPGP->value             => (bool) $oConfig->Get('security', 'openpgp', true),
+				Capa::SIEVE->value               => false,
+				Capa::THEMES->value              => (bool) $oConfig->Get('webmail', 'allow_themes', false),
+				Capa::USER_BACKGROUND->value     => (bool) $oConfig->Get('webmail', 'allow_user_background', false),
+				'Kolab'                          => false, // See Kolab plugin
 			);
 		}
-		$aResult[Capa::SIEVE] = $bAdmin || ($oAccount && $oAccount->Domain()->SieveSettings()->enabled);
+		$aResult[Capa::SIEVE->value] = $bAdmin || ($oAccount && $oAccount->Domain()->SieveSettings()->enabled);
 		return $aResult;
 	}
 
-	public function GetCapa(string $sName, ?Model\Account $oAccount = null): bool
+	public function GetCapa(Capa $eName, ?Model\Account $oAccount = null): bool
 	{
-		return !empty($this->Capa(false, $oAccount)[$sName]);
+		return !empty($this->Capa(false, $oAccount)[$eName->value]);
 	}
 
 	public function etag(string $sKey): string
@@ -924,7 +932,11 @@ class Actions
 		if ($oAccount && !$this->ImapClient()->IsLoggined()) {
 			try {
 				$oAccount->ImapConnectAndLogin($this->oPlugins, $this->ImapClient(), $this->oConfig);
-			} catch (\MailSo\Net\Exceptions\ConnectionException $oException) {
+			} catch (\MailSo\Net\Exceptions\ConnectionException
+				| \MailSo\Net\Exceptions\SocketReadException
+				| \MailSo\Net\Exceptions\SocketReadTimeoutException
+				| \MailSo\Net\Exceptions\SocketWriteException $oException
+			) {
 				throw new Exceptions\ClientException(Notifications::ConnectionError, $oException);
 			} catch (\Throwable $oException) {
 				throw new Exceptions\ClientException(Notifications::AuthError, $oException);

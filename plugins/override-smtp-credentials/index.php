@@ -1,5 +1,7 @@
 <?php
 
+use MailSo\Net\Enumerations\ConnectionSecurityType;
+
 class OverrideSmtpCredentialsPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
@@ -10,7 +12,7 @@ class OverrideSmtpCredentialsPlugin extends \RainLoop\Plugins\AbstractPlugin
 		CATEGORY = 'Filters',
 		DESCRIPTION = 'Override SMTP credentials for specific users.';
 
-	public function Init() : void
+	public function Init(): void
 	{
 		$this->addHook('smtp.before-connect', 'FilterSmtpConnect');
 		$this->addHook('smtp.before-login', 'FilterSmtpCredentials');
@@ -37,17 +39,17 @@ class OverrideSmtpCredentialsPlugin extends \RainLoop\Plugins\AbstractPlugin
 				switch ($sSecure)
 				{
 					case 'SSL':
-						$oSettings->type = MailSo\Net\Enumerations\ConnectionSecurityType::SSL;
+						$oSettings->type = ConnectionSecurityType::SSL;
 						break;
 					case 'TLS':
 					case 'STARTTLS':
-						$oSettings->type = MailSo\Net\Enumerations\ConnectionSecurityType::STARTTLS;
+						$oSettings->type = ConnectionSecurityType::STARTTLS;
 						break;
 					case 'Detect':
-						$oSettings->type = MailSo\Net\Enumerations\ConnectionSecurityType::AUTO_DETECT;
+						$oSettings->type = ConnectionSecurityType::AUTO_DETECT;
 						break;
 					default:
-						$oSettings->type = MailSo\Net\Enumerations\ConnectionSecurityType::NONE;
+						$oSettings->type = ConnectionSecurityType::NONE;
 						break;
 				}
 			}
@@ -75,7 +77,7 @@ class OverrideSmtpCredentialsPlugin extends \RainLoop\Plugins\AbstractPlugin
 	/**
 	 * @return array
 	 */
-	protected function configMapping() : array
+	protected function configMapping(): array
 	{
 		return array(
 			\RainLoop\Plugins\Property::NewInstance('smtp_host')->SetLabel('SMTP Host')

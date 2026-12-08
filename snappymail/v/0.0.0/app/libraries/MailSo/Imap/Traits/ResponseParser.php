@@ -25,7 +25,7 @@ trait ResponseParser
 
 	private bool $bNeedNext = true;
 
-	protected function partialParseResponse() : Response
+	protected function partialParseResponse(): Response
 	{
 		$this->iResponseBufParsedPos = 0;
 		$this->bNeedNext = true;
@@ -55,7 +55,7 @@ trait ResponseParser
 	 *  * OK [PERMANENTFLAGS (\Answered $FORWARDED $SENT $SIGNED $TODO \*)]
 	 *  TAG1 OK [READ-WRITE]
 	 */
-	private static function skipSquareBracketParse(Response $oImapResponse) : bool
+	private static function skipSquareBracketParse(Response $oImapResponse): bool
 	{
 		return !$oImapResponse->ResponseStatus || 2 < \count($oImapResponse->ResponseList);
 	}
@@ -276,6 +276,8 @@ trait ResponseParser
 							case ' ' === $sCharDef:
 							case ')' === $sCharDef && '(' === $sOpenBracket:
 							case ']' === $sCharDef && '[' === $sOpenBracket:
+							// "BODY[1]<0>{80}": some servers (GreenMail) leave out the space before the literal
+							case '{' === $sCharDef && $iPos > $iCharBlockStartPos && '>' === $this->sResponseBuffer[$iPos - 1]:
 								break 2;
 							default:
 								++$iPos;
@@ -324,7 +326,7 @@ trait ResponseParser
 		return $bTreatAsAtom ? $sAtomBuilder : $aResponseList;
 	}
 
-	private function partialResponseLiteral($iLiteralLen) : ?string
+	private function partialResponseLiteral($iLiteralLen): ?string
 	{
 		$sLiteral = '';
 		$iRead = $iLiteralLen;
@@ -351,7 +353,7 @@ trait ResponseParser
 		return $sLiteral;
 	}
 
-	private function partialResponseLiteralCallbacks(?string $sParent, ?string $sLiteralAtomUpperCase, int $iLiteralLen) : bool
+	private function partialResponseLiteralCallbacks(?string $sParent, ?string $sLiteralAtomUpperCase, int $iLiteralLen): bool
 	{
 		if (!$this->aFetchCallbacks || !$sLiteralAtomUpperCase || 'FETCH' !== $sParent) {
 			return false;

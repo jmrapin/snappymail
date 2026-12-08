@@ -1,6 +1,5 @@
 import { AppUserStore } from 'Stores/User/App';
 import { AccountUserStore } from 'Stores/User/Account';
-import { IdentityUserStore } from 'Stores/User/Identity';
 //import { FolderUserStore } from 'Stores/User/Folder';
 
 import { ScopeMessageList, ScopeMessageView, ScopeSettings } from 'Common/Enums';
@@ -13,7 +12,7 @@ import { KeyboardShortcutsHelpPopupView } from 'View/Popup/KeyboardShortcutsHelp
 import { AccountPopupView } from 'View/Popup/Account';
 import { ContactsPopupView } from 'View/Popup/Contacts';
 
-import { fireEvent, stopEvent, SettingsCapa, registerShortcut } from 'Common/Globals';
+import { fireEvent, stopEvent, SettingsCapa, registerShortcut, SettingsGet } from 'Common/Globals';
 
 import Remote from 'Remote/User/Fetch';
 import { getNotification } from 'Common/Translator';
@@ -94,13 +93,8 @@ export class SystemDropDownUserView extends AbstractViewRight {
 
 	accountName() {
 		const email = AccountUserStore.email();
-		// Check for identity with matching email first
-		const identity = IdentityUserStore.find(item => item && item.email === email);
-		if (identity) {
-			return identity.label() || identity.name || IDN.toUnicode(email);
-		}
-		// Fall back to account label
-		return AccountUserStore.find(account => account.email == email)?.label() || IDN.toUnicode(email);
+		return AccountUserStore.find(account => account.email == email)?.label()
+			|| SettingsGet('mainAccountName') || IDN.toUnicode(email);
 	}
 
 	settingsClick() {

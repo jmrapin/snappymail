@@ -137,7 +137,7 @@
 		const messageItemHeader = getEl(templateId).content.querySelector('.messageItemHeader');
 		if (messageItemHeader) {
 			messageItemHeader.prepend(Element.fromHTML(
-				`<img class="fromPic" data-bind="visible: viewUserPicVisible, viewUserPicSrc: viewUserPic" loading="lazy">`
+				`<img class="fromPic" data-bind="visible: viewUserPicVisible, attr: {'src': viewUserPic() }, event: {error: viewUserPicError}" loading="lazy">`
 			));
 		}
 
@@ -239,6 +239,19 @@
 			view.viewUserPic = ko.observable('');
 			view.viewUserPicVisible = ko.observable(false);
 
+			view.viewUserPicError = () => {
+				const msg = view.message();
+				const url = view.viewUserPic();
+
+				if (msg?.from?.[0] && url && !url.startsWith('data:')) {
+					setIdenticon(msg, uri => {
+						if (view.message() === msg) {
+							view.viewUserPic(uri);
+						}
+					});
+				}
+			};
+
 			view.message.subscribe(msg => {
 				view.viewUserPicVisible(false);
 				if (msg) {
@@ -259,23 +272,5 @@
 		}
 	});
 
-	// Custom binding for message view avatar - sets src and falls back to identicon on error
-	ko.bindingHandlers.viewUserPicSrc = {
-		init: (element, valueAccessor, allBindings, viewModel) => {
-			element.onerror = () => {
-				element.onerror = null;
-				const msg = viewModel?.message?.();
-				if (msg?.from?.[0]) {
-					setIdenticon(msg, uri => { element.src = uri; });
-				}
-			};
-		},
-		update: (element, valueAccessor) => {
-			const url = ko.unwrap(valueAccessor());
-			if (url) {
-				element.src = url;
-			}
-		}
-	};
 
 })(window.rl);

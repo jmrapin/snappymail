@@ -147,6 +147,7 @@
 	"MESSAGE": {
 		"BUTTON_EDIT": "Modifier",
 		"BUTTON_UNSUBSCRIBE": "Se désinscrire de cette liste",
+		"UNSUBSCRIBED": "You have been unsubscribed from this list.",
 		"BUTTON_REPLY": "Répondre",
 		"BUTTON_REPLY_ALL": "Répondre à tous",
 		"BUTTON_FORWARD": "Transférer",
@@ -259,6 +260,10 @@
 		"ATTACHMENTS_ERROR_DESC": "Attention ! Toutes les pièces jointes n'ont pas été téléchargées.",
 		"ATTACHMENTS_UPLOAD_ERROR_DESC": "Toutes les pièces jointes n'ont pas encore été téléchargées",
 		"ALLOW_SPELLCHECK": "Activer le vérificateur d'orthographe du navigateur",
+		"AUTO_FILL_FROM": "Autodetect From email address on reply",
+		"FLOATING": "Rédiger dans une petite fenêtre en bas à droite",
+		"BUTTON_FLOATING": "Petite fenêtre",
+		"BUTTON_FULL_SIZE": "Grande fenêtre",
 		"ALLOW_DRAFT_AUTOSAVE": "Brouillon sauvegardé automatiquement",
 		"BUTTON_REQUEST_READ_RECEIPT": "Demander une confirmation de lecture",
 		"BUTTON_MARK_AS_IMPORTANT": "Marquer comme important",

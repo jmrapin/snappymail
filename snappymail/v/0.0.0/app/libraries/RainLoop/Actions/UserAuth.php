@@ -22,7 +22,7 @@ trait UserAuth
 	private $oAdditionalAuthAccount = false;
 	private $oMainAuthAccount = false;
 
-	public function DoResealCryptKey() : array
+	public function DoResealCryptKey(): array
 	{
 		return $this->DefaultResponse(
 			$this->getMainAccountFromToken()->resealCryptKey(
@@ -429,13 +429,18 @@ trait UserAuth
 			catch (\Throwable $oException)
 			{
 				\SnappyMail\Log::warning(self::AUTH_SIGN_ME_TOKEN_KEY, $oException->getMessage());
+				if ($oException instanceof ClientException
+				 && \in_array($oException->getCode(), [Notifications::ConnectionError, Notifications::MailServerError], true)
+				) {
+					throw $oException;
+				}
 				$this->ClearSignMeData();
 			}
 		}
 		return null;
 	}
 
-	protected function ClearSignMeData() : void
+	protected function ClearSignMeData(): void
 	{
 		$aTokenData = static::GetSignMeToken();
 		if ($aTokenData) {
@@ -448,7 +453,7 @@ trait UserAuth
 	 * Logout methods
 	 */
 
-	public function Logout(bool $bMain) : void
+	public function Logout(bool $bMain): void
 	{
 //		Cookies::clear(Utils::SESSION_TOKEN);
 		Cookies::clear(self::AUTH_ADDITIONAL_TOKEN_KEY);
@@ -468,7 +473,11 @@ trait UserAuth
 			$oAccount->ImapConnectAndLogin($this->Plugins(), $oImapClient, $this->Config());
 		} catch (ClientException $oException) {
 			throw $oException;
-		} catch (\MailSo\Net\Exceptions\ConnectionException $oException) {
+		} catch (\MailSo\Net\Exceptions\ConnectionException
+			| \MailSo\Net\Exceptions\SocketReadException
+			| \MailSo\Net\Exceptions\SocketReadTimeoutException
+			| \MailSo\Net\Exceptions\SocketWriteException $oException
+		) {
 			throw new ClientException(Notifications::ConnectionError, $oException);
 		} catch (\MailSo\Imap\Exceptions\LoginBadCredentialsException $oException) {
 			if ($bAuthLog) {

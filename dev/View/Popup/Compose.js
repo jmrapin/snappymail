@@ -55,9 +55,9 @@ import { FolderSystemPopupView } from 'View/Popup/FolderSystem';
 import { AskPopupView } from 'View/Popup/Ask';
 import { ContactsPopupView } from 'View/Popup/Contacts';
 
-/*
 import { ThemeStore } from 'Stores/Theme';
 
+/*
 let alreadyFullscreen;
 */
 let oLastMessage;
@@ -229,6 +229,11 @@ export class ComposePopupView extends AbstractViewPopup {
 
 			subject: '',
 
+			// Small non-modal window at the bottom right
+			floating: false,
+			// Floating window reduced to its title bar
+			collapsed: false,
+
 			isHtml: false,
 
 			requestDsn: false,
@@ -304,6 +309,10 @@ export class ComposePopupView extends AbstractViewPopup {
 		this.iTimer = 0;
 
 		addComputablesTo(this, {
+			// Small screens and browsers without <dialog> keep the modal window
+			canFloat: () => SettingsUserStore.composeFloating() && !ThemeStore.isMobile()
+				&& !!window.HTMLDialogElement?.prototype.show,
+
 			sendButtonSuccess: () => !this.sendError() && !this.sendSuccessButSaveError(),
 
 			savedTimeText: () =>
@@ -722,6 +731,32 @@ export class ComposePopupView extends AbstractViewPopup {
 		}
 	}
 
+	beforeShow() {
+		// With the floating composer the mailbox stays usable, so a new
+		// message, reply or forward can be requested while it is open.
+		this.wasVisible = this.modalVisible();
+		if (!this.wasVisible) {
+			this.collapsed(false);
+			this.floating(this.canFloat());
+		}
+	}
+
+	/**
+	 * Switch between the floating and the modal window
+	 */
+	toggleFloating() {
+		const dom = this.viewModelDom,
+			floating = !this.floating();
+		dom.close();
+		this.collapsed(false);
+		this.floating(floating);
+		floating ? dom.show() : dom.showModal();
+	}
+
+	toggleCollapsed() {
+		this.floating() && this.collapsed(!this.collapsed());
+	}
+
 	onHide() {
 		// Stop autosave
 		clearTimeout(this.iTimer);
@@ -791,6 +826,13 @@ export class ComposePopupView extends AbstractViewPopup {
 	 * @param {string=} sCustomPlainText = null
 	 */
 	onShow(type, oMessageOrArray, aToEmails, aCcEmails, aBccEmails, sCustomSubject, sCustomPlainText) {
+		if (this.wasVisible) {
+			// Requested while the floating composer is open: keep what is being
+			// written, the code below then adds the recipients or asks to discard.
+			this.collapsed(false);
+			this.isEmptyForm() || ComposePopupView.inEdit(true);
+		}
+
 		this.autosaveStart();
 
 		this.viewModelDom.dataset.wysiwyg = SettingsUserStore.editorDefaultType();
@@ -857,6 +899,8 @@ export class ComposePopupView extends AbstractViewPopup {
 
 		let identity = null;
 		if (oLastMessage) {
+			const received = oLastMessage.headers().getReceivedFor()
+				.filter(to => to.email !== oLastMessage.deliveredTo?.email);
 			switch (options.mode) {
 				case ComposeType.Reply:
 				case ComposeType.ReplyAll:
@@ -864,6 +908,7 @@ export class ComposePopupView extends AbstractViewPopup {
 				case ComposeType.ForwardAsAttachment:
 					identity = findIdentity(oLastMessage.to.concat(oLastMessage.cc, oLastMessage.bcc))
 						|| findIdentity(oLastMessage.from)
+						|| findIdentity(received)
 						/* || findIdentity(oLastMessage.deliveredTo)*/;
 					break;
 				case ComposeType.Draft:
@@ -872,16 +917,15 @@ export class ComposePopupView extends AbstractViewPopup {
 				// no default
 //				case ComposeType.Empty:
 			}
-			// Set from custom email
+			// Set from to custom email
 			// https://github.com/the-djmaze/snappymail/issues/1805
-			if (!identity && (ComposeType.Reply === options.mode || ComposeType.ReplyAll === options.mode)) {
-				const received = oLastMessage.headers().getReceivedFor(),
-				to = received.findLast(email =>
-						mEmail.includes(email.domain) && email.email !== oLastMessage.deliveredTo?.email)
-					|| received.find(email =>
-						email.email !== oLastMessage.deliveredTo?.email)
-					|| oLastMessage.to.find(email => mEmail.includes(email.domain))
-					|| oLastMessage.cc.find(email => mEmail.includes(email.domain));
+			if (!identity && SettingsUserStore.autofillFrom()
+			 && (ComposeType.Reply === options.mode || ComposeType.ReplyAll === options.mode)
+			) {
+				const to = received.findLast(to => mEmail.includes(to.domain))
+					|| received.find(to => IdentityUserStore.find(id => id.email.includes(to.domain)))
+					|| oLastMessage.to.find(to => mEmail.includes(to.domain))
+					|| oLastMessage.cc.find(cc => mEmail.includes(cc.domain));
 				if (to) {
 					identity = new IdentityModel;
 					identity.name = to.name;
@@ -1104,9 +1148,12 @@ export class ComposePopupView extends AbstractViewPopup {
 	}
 
 	onBuild(dom) {
+		this.floating.subscribe(value => dom.classList.toggle('floating', value));
+		this.collapsed.subscribe(value => dom.classList.toggle('collapsed', value));
+
 		// initUploader
 		const oJua = new Jua({
-				action: serverRequest('Upload'),
+				action: serverRequest('UploadAttachment'),
 				clickElement: dom.querySelector('#composeUploadButton'),
 				dragAndDropElement: dom.querySelector('.b-attachment-place')
 			}),

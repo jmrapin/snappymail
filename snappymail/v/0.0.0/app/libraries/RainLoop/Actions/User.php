@@ -6,6 +6,7 @@ use RainLoop\Enumerations\Capa;
 use RainLoop\Exceptions\ClientException;
 use RainLoop\Notifications;
 use RainLoop\Providers\Suggestions;
+use RainLoop\Providers\Storage\Enumerations\StorageType;
 use RainLoop\Utils;
 
 trait User
@@ -33,7 +34,7 @@ trait User
 	/**
 	 * @throws \MailSo\RuntimeException
 	 */
-	public function DoLogin() : array
+	public function DoLogin(): array
 	{
 		try {
 			$oAccount = $this->LoginProcess(
@@ -64,15 +65,17 @@ trait User
 		return $this->DefaultResponse($this->AppData(false));
 	}
 
-	public function DoLogout() : array
+	public function postLogout(): array
 	{
-		$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
-		$this->Logout($bMain);
-		$bMain && $this->ClearSignMeData();
-		return $this->TrueResponse();
+		if ($this->oHttp->IsPost()) {
+			$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
+			$this->Logout($bMain);
+			$bMain && $this->ClearSignMeData();
+			return $this->TrueResponse();
+		}
 	}
 
-	public function DoAppDelayStart() : array
+	public function DoAppDelayStart(): array
 	{
 		Utils::UpdateConnectionToken();
 
@@ -83,7 +86,7 @@ trait User
 		$iOneDay2 = 3600 * 25;
 
 		$sTimers = $this->StorageProvider()->Get(null,
-			\RainLoop\Providers\Storage\Enumerations\StorageType::NOBODY, 'Cache/Timers', '');
+			StorageType::NOBODY, 'Cache/Timers', '');
 
 		$aTimers = \explode(',', $sTimers);
 
@@ -102,7 +105,7 @@ trait User
 
 		if ($bMainCache || $bFilesCache) {
 			if (!$this->StorageProvider()->Put(null,
-				\RainLoop\Providers\Storage\Enumerations\StorageType::NOBODY, 'Cache/Timers',
+				StorageType::NOBODY, 'Cache/Timers',
 				\implode(',', array($iMainCacheTime, $iFilesCacheTime))))
 			{
 				$bMainCache = $bFilesCache = false;
@@ -126,7 +129,7 @@ trait User
 		return $this->TrueResponse();
 	}
 
-	public function DoSettingsUpdate() : array
+	public function DoSettingsUpdate(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -174,6 +177,8 @@ trait User
 		$this->setSettingsFromParams($oSettings, 'pgpSign', 'bool');
 		$this->setSettingsFromParams($oSettings, 'pgpEncrypt', 'bool');
 		$this->setSettingsFromParams($oSettings, 'allowSpellcheck', 'bool');
+		$this->setSettingsFromParams($oSettings, 'composeFloating', 'bool');
+		$this->setSettingsFromParams($oSettings, 'autofillFrom', 'bool');
 
 		$this->setSettingsFromParams($oSettings, 'ViewHTML', 'bool');
 		$this->setSettingsFromParams($oSettings, 'ViewImages', 'string');
@@ -187,6 +192,7 @@ trait User
 		$this->setSettingsFromParams($oSettings, 'simpleAttachmentsList', 'bool');
 		$this->setSettingsFromParams($oSettings, 'listGrouped', 'bool');
 		$this->setSettingsFromParams($oSettings, 'ContactsAutosave', 'bool');
+		$this->setSettingsFromParams($oSettings, 'MainAccountName', 'string');
 		$this->setSettingsFromParams($oSettings, 'DesktopNotifications', 'bool');
 		$this->setSettingsFromParams($oSettings, 'SoundNotification', 'bool');
 		$this->setSettingsFromParams($oSettings, 'NotificationSound', 'string');
@@ -218,7 +224,7 @@ trait User
 		return $this->DefaultResponse($oSettings->save() && $oSettingsLocal->save());
 	}
 
-	public function DoQuota() : array
+	public function DoQuota(): array
 	{
 		$oAccount = $this->initMailClientConnection();
 		try
@@ -231,7 +237,7 @@ trait User
 		}
 	}
 
-	public function DoSuggestions() : array
+	public function DoSuggestions(): array
 	{
 		$oAccount = $this->getAccountFromToken();
 
@@ -249,7 +255,7 @@ trait User
 		return $this->DefaultResponse($aResult);
 	}
 
-	public function DoClearUserBackground() : array
+	public function deleteUserBackground(): array
 	{
 		if (!$this->GetCapa(Capa::USER_BACKGROUND)) {
 			return $this->FalseResponse();
@@ -259,7 +265,7 @@ trait User
 		$oSettings = $this->SettingsProvider()->Load($oAccount);
 		if ($oAccount && $oSettings) {
 			$this->StorageProvider()->Clear($oAccount,
-				\RainLoop\Providers\Storage\Enumerations\StorageType::CONFIG,
+				StorageType::CONFIG,
 				'background'
 			);
 
@@ -270,7 +276,7 @@ trait User
 		return $this->DefaultResponse($oAccount && $oSettings ? $oSettings->save() : false);
 	}
 
-	private function setSettingsFromParams(\RainLoop\Settings $oSettings, string $sConfigName, string $sType = 'string', ?callable $cCallback = null) : void
+	private function setSettingsFromParams(\RainLoop\Settings $oSettings, string $sConfigName, string $sType = 'string', ?callable $cCallback = null): void
 	{
 		if ($this->HasActionParam($sConfigName)) {
 			$sValue = $this->GetActionParam($sConfigName, '');

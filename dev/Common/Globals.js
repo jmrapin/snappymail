@@ -1,12 +1,11 @@
 import ko from 'ko';
 import * as Local from 'Storage/Client';
 import { ClientSideKeyNameLeftPanelDisabled } from 'Common/EnumsUser';
+import { ScopeMenu } from 'Common/Enums';
 
 let keyScopeFake = 'all';
 
 export const
-	ScopeMenu = 'Menu',
-
 	doc = document,
 
 	$htmlCL = doc.documentElement.classList,
