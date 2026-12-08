@@ -697,6 +697,15 @@ class Actions
 					// The account you log in with is not in the accounts list, so its
 					// name has nowhere else to live.
 					$aResult['mainAccountName'] = (string) $oSettings->GetConf('MainAccountName', '');
+					// Not named yet: the login identity's display name, as dev/Common/UtilsUser.js
+					// expects. Without it the account drop-down shows the bare address.
+					if (!\strlen($aResult['mainAccountName'])) try {
+						$oMainAccount = $this->getMainAccountFromToken(false);
+						$oIdentity = $oMainAccount ? $this->GetIdentityByID($oMainAccount, '', true) : null;
+						$aResult['mainAccountName'] = $oIdentity ? \trim($oIdentity->Name()) : '';
+					} catch (\Throwable $oException) {
+						$this->logException($oException);
+					}
 					$aResult['MessagesPerPage'] = \max(10, \intval($oSettings->GetConf('MessagesPerPage', $aResult['MessagesPerPage']) ?: $aResult['MessagesPerPage']));
 					$aResult['messageNewWindow'] = (bool)$oSettings->GetConf('messageNewWindow', $aResult['messageNewWindow']);
 					$aResult['markdown'] = (bool)$oSettings->GetConf('markdown', $aResult['markdown']);
