@@ -623,15 +623,27 @@ class SquireUI
 				} else {
 					const squire = this.squire,
 						root = squire.getRoot(),
-						br = createElement('br'),
+						// Empty lines as blocks: Squire needs every root child to be a block
+						newLine = () => {
+							const line = createElement('div');
+							line.append(createElement('br'));
+							return line;
+						},
+						line = newLine(),
 						div = createElement('div');
 					div.className = 'rl-signature';
 					div.innerHTML = cfg.isHtml ? cfg.signature : plainToHtml(cfg.signature);
 					root.querySelectorAll('div.rl-signature').forEach(node => node.remove());
 					cfg.insertBefore ? root.prepend(div) : root.append(div);
-					// Move cursor above signature
-					div.before(br);
-					div.before(br.cloneNode());
+					div.before(line, newLine());
+					if (cfg.insertBefore) {
+						// Move cursor above signature. setData() left it in the first line of the
+						// text, which is now below the signature.
+						const range = squire.getSelection();
+						range.setStart(line, 0);
+						range.setEnd(line, 0);
+						squire.setSelection(range);
+					}
 //					squire._docWasChanged();
 				}
 				this._prev_txt_sig = signature;
