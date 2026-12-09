@@ -161,26 +161,26 @@
 					<span data-bind="visible: showFullInfo" data-i18n="MODERN_VIEW/HIDE_DETAILS"></span>
 				</a>
 			</div>
+			<div class="mv-details" data-bind="visible: showFullInfo, with: message">
+				<span class="mv-k" data-bind="visible: cc.length" data-i18n="GLOBAL/CC"></span>
+				<span data-bind="visible: cc.length, text: cc"></span>
+				<span class="mv-k" data-bind="visible: bcc.length" data-i18n="GLOBAL/BCC"></span>
+				<span data-bind="visible: bcc.length, text: bcc"></span>
+				<span class="mv-k" data-bind="visible: replyTo.length" data-i18n="GLOBAL/REPLY_TO"></span>
+				<span data-bind="visible: replyTo.length, text: replyTo"></span>
+				<span class="mv-k" data-bind="visible: dateTimestamp" data-i18n="MESSAGE/LABEL_DATE"></span>
+				<span data-bind="visible: dateTimestamp">
+					<time data-time-format="FULL" data-bind="time: dateTimestamp"></time>
+					(<time data-time-format="FROMNOW" data-bind="time: dateTimestamp"></time>)
+				</span>
+				<span class="mv-k" data-bind="visible: friendlySize()" data-i18n="POPUPS_FILTER/SELECT_FIELD_SIZE"></span>
+				<span data-bind="visible: friendlySize(), text: friendlySize()"></span>
+				<span class="mv-k" data-bind="visible: spamResult" data-i18n="GLOBAL/SPAM"></span>
+				<span data-bind="visible: spamResult, text: spamStatus()"></span>
+			</div>
 		</div>
 		<div id="messageItem">
 			<div class="messageItemHeader mv-header2" data-bind="if: message, i18nUpdate: message">
-				<div class="mv-details" data-bind="visible: showFullInfo, with: message">
-					<span class="mv-k" data-bind="visible: cc.length" data-i18n="GLOBAL/CC"></span>
-					<span data-bind="visible: cc.length, text: cc"></span>
-					<span class="mv-k" data-bind="visible: bcc.length" data-i18n="GLOBAL/BCC"></span>
-					<span data-bind="visible: bcc.length, text: bcc"></span>
-					<span class="mv-k" data-bind="visible: replyTo.length" data-i18n="GLOBAL/REPLY_TO"></span>
-					<span data-bind="visible: replyTo.length, text: replyTo"></span>
-					<span class="mv-k" data-bind="visible: dateTimestamp" data-i18n="MESSAGE/LABEL_DATE"></span>
-					<span data-bind="visible: dateTimestamp">
-						<time data-time-format="FULL" data-bind="time: dateTimestamp"></time>
-						(<time data-time-format="FROMNOW" data-bind="time: dateTimestamp"></time>)
-					</span>
-					<span class="mv-k" data-bind="visible: friendlySize()" data-i18n="POPUPS_FILTER/SELECT_FIELD_SIZE"></span>
-					<span data-bind="visible: friendlySize(), text: friendlySize()"></span>
-					<span class="mv-k" data-bind="visible: spamResult" data-i18n="GLOBAL/SPAM"></span>
-					<span data-bind="visible: spamResult, text: spamStatus()"></span>
-				</div>
 				<div class="hasVirus" data-bind="visible: message().hasVirus" data-i18n="MESSAGE/HAS_VIRUS_WARNING"></div>
 				<!-- ko if: tagsAllowed -->
 				<div class="messageTags mv-tags" data-bind="visible: tagsToHTML">
@@ -188,7 +188,7 @@
 				</div>
 				<!-- /ko -->
 			</div>
-			<div tabindex="0" data-bind="hasfocus: messageDomFocused">
+			<div tabindex="0" data-bind="initDom: mvBodyFocusInit">
 
 				<div class="loading" data-bind="visible: messageLoadingThrottle">
 					<i class="icon-spinner"></i>

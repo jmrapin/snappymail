@@ -20,8 +20,8 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.5.1',
-		RELEASE  = '2026-12-08',
+		VERSION  = '0.5.2',
+		RELEASE  = '2026-12-10',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
 		LICENSE  = 'MIT',
@@ -29,7 +29,7 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 
 	const
 		CSS = ['symbols', 'folders', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'filters', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
-		JS  = ['util', 'attachments-common', 'header', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
+		JS  = ['util', 'attachments-common', 'header', 'body-focus', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
 
 	public function Init() : void
 	{
