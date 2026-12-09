@@ -100,7 +100,7 @@ class Application extends App implements IBootstrap
 //			SnappyMailHelper::setSessionValue('snappymail-passphrase', '');
 			SnappyMailHelper::loadApp();
 //			\RainLoop\Api::Actions()->Logout(true);
-			\RainLoop\Api::Actions()->DoLogout();
+			\RainLoop\Api::Actions()->LogoutAndClearSignMe();
 		});
 
 		// https://github.com/nextcloud/impersonate/issues/179

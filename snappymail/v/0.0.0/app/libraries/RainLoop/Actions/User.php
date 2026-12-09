@@ -68,11 +68,20 @@ trait User
 	public function postLogout(): array
 	{
 		if ($this->oHttp->IsPost()) {
-			$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
-			$this->Logout($bMain);
-			$bMain && $this->ClearSignMeData();
+			$this->LogoutAndClearSignMe();
 			return $this->TrueResponse();
 		}
+	}
+
+	/**
+	 * Not an HTTP action: also called by integrations (Nextcloud) on their own logout,
+	 * which is a GET request and so can't go through postLogout().
+	 */
+	public function LogoutAndClearSignMe(): void
+	{
+		$bMain = true; // empty($_COOKIE[self::AUTH_ADDITIONAL_TOKEN_KEY]);
+		$this->Logout($bMain);
+		$bMain && $this->ClearSignMeData();
 	}
 
 	public function DoAppDelayStart(): array
