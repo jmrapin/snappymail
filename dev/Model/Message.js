@@ -308,7 +308,19 @@ export class MessageModel extends AbstractModel {
 	 * @returns {boolean}
 	 */
 	revivePropertiesFromJson(json) {
+		// A message list refresh revives the open message again (MessageCollectionModel) and its
+		// attachments come back as new models. isInline/isLinked are only set while the HTML body
+		// is cleaned, which does not run again, so keep them or every embedded image shows up as
+		// an attachment.
+		const linked = new Map(this.attachments().map(item => [item.download, [item.isInline(), item.isLinked()]]));
 		if (super.revivePropertiesFromJson(json)) {
+			linked.size && this.attachments().forEach(item => {
+				const flags = linked.get(item.download);
+				if (flags) {
+					item.isInline(flags[0]);
+					item.isLinked(flags[1]);
+				}
+			});
 //			this.foundCIDs = isArray(json.FoundCIDs) ? json.FoundCIDs : [];
 //			this.attachments(AttachmentCollectionModel.reviveFromJson(json.attachments, this.foundCIDs));
 //			this.headers(MimeHeaderCollectionModel.reviveFromJson(json.headers));
