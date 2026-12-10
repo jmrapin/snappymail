@@ -1,4 +1,4 @@
-// Usage (from the plugin folder): node tools/gen-symbols.js <@material-symbols/svg-400 package>/rounded css/symbols.css
+// Usage (from the plugin folder): node tools/gen-symbols.cjs <@material-symbols/svg-400 package>/rounded css/symbols.css
 const fs = require('fs'), path = require('path');
 const [dir, out] = process.argv.slice(2);
 const icons = ['reply','reply_all','forward','attach_email','attach_file','archive','report','delete',
@@ -12,12 +12,13 @@ const icons = ['reply','reply_all','forward','attach_email','attach_file','archi
 	'format_bold','format_italic','format_underlined','strikethrough_s','subscript','superscript',
 	'format_list_numbered','format_list_bulleted','format_quote','format_indent_decrease','format_indent_increase',
 	'link','image','add_photo_alternate','undo','redo','format_clear','format_color_text','format_color_fill',
-	'format_textdirection_l_to_r','format_textdirection_r_to_l'];
+	'format_textdirection_l_to_r','format_textdirection_r_to_l',
+	'light_mode','dark_mode','text_decrease','text_increase'];
 let css = `/*
  * Material Symbols, Rounded, weight 400 (outline style; "-fill" = filled variant)
  * Copyright Google LLC, Apache License 2.0 - https://github.com/google/material-design-icons
  * SVGs from the npm package @material-symbols/svg-400 0.49.0 (rounded/), embedded as CSS masks
- * so no font or external request is needed. Regenerate: node tools/gen-symbols.js <@material-symbols/svg-400>/rounded css/symbols.css
+ * so no font or external request is needed. Regenerate: node tools/gen-symbols.cjs <@material-symbols/svg-400>/rounded css/symbols.css
  *
  * Usage: <i class="mi mi-reply"></i> - the icon takes the current text colour and is 1.25em.
  */

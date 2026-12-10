@@ -20,16 +20,16 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.5.2',
+		VERSION  = '0.6.0',
 		RELEASE  = '2026-12-10',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
 		LICENSE  = 'MIT',
-		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, sender verification shield, attachment cards, modern compose window, narrow-window layouts, select all in a folder';
+		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, select all in a folder';
 
 	const
-		CSS = ['symbols', 'folders', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'filters', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
-		JS  = ['util', 'attachments-common', 'header', 'body-focus', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
+		CSS = ['symbols', 'folders', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'filters', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
+		JS  = ['util', 'attachments-common', 'header', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
 
 	public function Init() : void
 	{

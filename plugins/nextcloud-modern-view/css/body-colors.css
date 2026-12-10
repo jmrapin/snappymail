@@ -1,0 +1,16 @@
+/*
+ * Nextcloud Modern View: the sun button's "original colours" page (js/body-colors.js).
+ * In dark mode the message is shown the way the sender designed it: dark text on a white page.
+ * Text without its own colour would otherwise take the theme's light text colour on that white.
+ */
+#rl-app #messageItem .b-text-part.mv-body-light {
+	background-color: #fff;
+	color: #222;
+	color-scheme: light;
+}
+#rl-app #messageItem .b-text-part.mv-body-light a {
+	color: #0b57d0;
+}
+#rl-app #messageItem .b-text-part.mv-body-light a:visited {
+	color: #609;
+}

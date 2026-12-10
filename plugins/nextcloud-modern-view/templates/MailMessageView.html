@@ -129,6 +129,9 @@
 			<div class="subjectParent mv-subject-row">
 				<span class="subject mv-subject" data-bind="text: message().subject, attr: { title: message().subject }"></span>
 				<span class="mv-subject-icons">
+					<a href="#" class="mv-hbtn" data-bind="click: mvZoomOut, css: { disabled: !mvCanZoomOut() }, attr: { title: mvZoomOutTitle }"><i class="mi mi-text-decrease"></i></a>
+					<a href="#" class="mv-hbtn" data-bind="click: mvZoomIn, css: { disabled: !mvCanZoomIn() }, attr: { title: mvZoomInTitle }"><i class="mi mi-text-increase"></i></a>
+					<a href="#" class="mv-hbtn" data-bind="visible: mvBodyDark, click: mvToggleBodyLight, attr: { title: mvBodyLightTitle }"><i class="mi" data-bind="css: mvBodyLightIcon"></i></a>
 					<span class="mv-shield" tabindex="0" data-bind="visible: mvAuth().show, css: mvAuth().level">
 						<i class="mi" data-bind="css: mvAuth().icon"></i>
 						<span class="mv-shield-panel">

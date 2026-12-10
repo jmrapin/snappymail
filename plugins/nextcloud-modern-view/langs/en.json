@@ -62,6 +62,10 @@
 		"FILTERS_RAW": "Edit as Sieve",
 		"FILTERS_RULE_NAME": "Rule name",
 		"FILTERS_WHEN": "When a message arrives",
-		"FILTERS_DO": "Do this"
+		"FILTERS_DO": "Do this",
+		"ORIGINAL_COLORS": "Show the original colours (light background)",
+		"DARK_COLORS": "Back to dark mode colours",
+		"ZOOM_IN": "Bigger text (%PERCENT%%)",
+		"ZOOM_OUT": "Smaller text (%PERCENT%%)"
 	}
 }
