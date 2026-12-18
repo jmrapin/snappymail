@@ -57,6 +57,23 @@
 	background: var(--color-primary-element-light, #e5eff4);
 	color: var(--color-primary-element, #00679e);
 }
+/* core 3.3 shows Sign / Encrypt disabled when no key is available (instead of hiding them) */
+#rl-app #V-PopupsCompose header .mv-btn.disabled {
+	opacity: .45;
+	cursor: default;
+}
+/* core 3.3: signing / encryption method (PGP or S/MIME), only when there is a choice */
+#rl-app #V-PopupsCompose header .mv-cp-method {
+	width: auto;
+	height: 32px;
+	margin: 0 4px 0 0;
+	padding: 0 6px;
+	border: 1px solid var(--mv-line, #dbdbdb);
+	border-radius: 6px;
+	background: var(--color-main-background, #fff);
+	color: var(--color-main-text, #222);
+	font-size: 13px;
+}
 
 #rl-app #V-PopupsCompose .saved-text {
 	margin-left: 8px;

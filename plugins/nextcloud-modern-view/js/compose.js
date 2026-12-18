@@ -36,10 +36,23 @@
 		...[...button.querySelectorAll('span')]
 	);
 
+	// Core 3.3 binds sign / encrypt as "click: toggleSign" (shown disabled when unavailable);
+	// before it was "toggle: doSign". Match both so an older core still works.
+	const ownButton = /\btoggle: (?:showBcc|showCc|markAsImportant|doSign|doEncrypt)\b|\bclick: toggle(?:Sign|Encrypt)\b/;
+	const cryptoButton = (bHeader, flag, click) =>
+		bHeader?.querySelector(`a.btn[data-bind*="toggle: ${flag}"], a.btn[data-bind*="click: ${click}"]`);
+	// core 3.3: method choice (e.g. PGP or S/MIME) next to the button, shown when there is a choice
+	const methodSelect = (bHeader, list) => {
+		const select = bHeader?.querySelector(`select[data-bind*="options: ${list}"]`);
+		select?.classList.replace('btn', 'mv-cp-method');
+		select?.removeAttribute('style');
+		return select;
+	};
+
 	// ☰ menu: Cc, Bcc, Sign, Encrypt and Important have their own buttons now
 	const trimMenu = menu => menu?.querySelectorAll(':scope > li').forEach(li => {
 		const bind = li.getAttribute('data-bind') || '';
-		if (/toggle: (showBcc|showCc|markAsImportant|doSign|doEncrypt)\b/.test(bind)) {
+		if (ownButton.test(bind)) {
 			li.remove();
 			return;
 		}
@@ -72,8 +85,10 @@
 		const upload = iconize(t.querySelector('#composeUploadButton'), 'attach-file'),
 			cloud = iconize(t.querySelector('[data-bind*="nextcloudAttach"]'), 'cloud-upload'),
 			contacts = iconize(header.querySelector('[data-bind*="contactsCommand"]'), 'contacts');
-		const sign = iconize(bHeader?.querySelector('a.btn[data-bind*="toggle: doSign"]'), 'signature'),
-			encrypt = iconize(bHeader?.querySelector('a.btn[data-bind*="toggle: doEncrypt"]'), 'lock');
+		const sign = iconize(cryptoButton(bHeader, 'doSign', 'toggleSign'), 'signature'),
+			signMethod = methodSelect(bHeader, 'signMethods'),
+			encrypt = iconize(cryptoButton(bHeader, 'doEncrypt', 'toggleEncrypt'), 'lock'),
+			encryptMethod = methodSelect(bHeader, 'encryptMethods');
 		[sign, encrypt].forEach(b =>
 			b?.setAttribute('data-bind', b.getAttribute('data-bind').replace(/'btn-success'/, "'mv-on'")));
 		const important = el(`<a class="mv-btn" data-bind="toggle: markAsImportant, css: { 'mv-on': markAsImportant }"
@@ -81,7 +96,8 @@
 
 		const saved = header.querySelector('.saved-text');
 		(saved || discard || save).after(
-			...[sep(), upload, cloud, contacts, sep(), sign, encrypt, important].filter(Boolean));
+			...[sep(), upload, cloud, contacts, sep(), sign, signMethod, encrypt, encryptMethod, important]
+				.filter(Boolean));
 		(saved && important.after(saved));
 		// the sign / encrypt / attach row under the fields is empty now
 		bHeader?.querySelector(':scope > div[style*="display:flex"]')?.remove();
