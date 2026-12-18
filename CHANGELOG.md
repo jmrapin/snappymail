@@ -1,3 +1,132 @@
+## 3.3.3 – 2026-12-17
+
+### Fixed
+- Undefined $sCID in buildMessage()
+  [#2219](https://github.com/the-djmaze/snappymail/issues/2219)
+- Invalid links in plain/text mails
+  [#2221](https://github.com/the-djmaze/snappymail/issues/2221)
+- CSP worker-src error
+  [#2223](https://github.com/the-djmaze/snappymail/issues/2223)
+
+
+## 3.3.2 – 2026-12-16
+
+### Added
+- Show attachment max file size on upload error
+- APP_VERSION_PATH for custom version path
+  [#685](https://github.com/the-djmaze/snappymail/issues/685)
+
+### Changed
+- Now block_private_ips is on instead of off, by default
+- Now verify_peer is on instead of off, by default
+- Remove empty BLOCKQUOTE elements - by @kimusan
+- Updated translations
+- Remove unused obsolete old Return-Receipt-To and X-Confirm-Reading-To
+
+### Fixed
+- CSS element size reader wrong vw calculation
+- Call to a member function length() on null
+- Call to undefined method MailSo\Mail\MailClient::IsLoggined()
+- Forgot to encode the hash in encodeFileName - found by @kimusan
+- Squire fix Backspace and Delete jumping into nested quotes in the composer - by @zdimension
+  [Squire #4](https://github.com/the-djmaze/Squire/pull/4)
+- Deleting an e-mail does not select a new one like before
+  [#2178](https://github.com/the-djmaze/snappymail/issues/2178)
+- Error when sending fails before the SMTP connection - by @gnomii
+  [#2200](https://github.com/the-djmaze/snappymail/pull/2200)
+- Send `multipart/related` incorrectly send as `multipart/mixed`
+  [#2208](https://github.com/the-djmaze/snappymail/issues/2208)
+- Plain text reply attribution still contains `mailto:` link
+  [#2209](https://github.com/the-djmaze/snappymail/issues/2209)
+- Threads disappear when folder has more messages than message_list_limit - by @zdimension
+  [#2213](https://github.com/the-djmaze/snappymail/pull/2213)
+
+### Nextcloud
+- Nextcloud 27+ so that the "unread mail" widget works
+- SensitiveString::__toString deprecated, use SensitiveString::getValue()
+- Cleanup old \OC::$server code
+
+
+## 3.3.1 – 2026-12-09
+
+### Security
+- XSS in mail addresses
+  [GHSA-63mh-fhjg-6288](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-63mh-fhjg-6288)
+- SSRF in plain message to HTML
+  [GHSA-pj4h-72xq-c8wq](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-pj4h-72xq-c8wq)
+- ProxyExternal SSRF guard checks only A records
+  [GHSA-c7cr-pr8h-mpp5](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-c7cr-pr8h-mpp5)
+- Independent IMAP Accounts Share Settings and Identity Storage - by @dpfkdlemtp
+  [GHSA-m3v9-gh63-3jc8](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-m3v9-gh63-3jc8)
+
+### Fixed
+- Don't attach pgp nor s/mime signatures on reply
+- Logout fails with "Call to a member function IsPost() on null"
+  [#2194](https://github.com/the-djmaze/snappymail/issues/2194)
+
+
+## 3.3.0 – 2026-12-08
+
+### Added
+- Add a "mark as read" button in the toolbar
+  [#1964](https://github.com/the-djmaze/snappymail/issues/1964)
+- Show full message subject in hover overlay
+  [#1996](https://github.com/the-djmaze/snappymail/issues/1996)
+- Message view: a click in the reading pane gives it keyboard focus (preview pane on) - by @jmrapin
+  [#2134](https://github.com/the-djmaze/snappymail/pull/2134)
+- Accounts list: the main account's name (mainAccountName)
+  [#2184](https://github.com/the-djmaze/snappymail/pull/2184)
+- One-click unsubscribe (RFC 8058) - by @filippogiuliani
+  [#2185](https://github.com/the-djmaze/snappymail/pull/2185)
+- New theme: Quokka - by @filippogiuliani
+  [#2190](https://github.com/the-djmaze/snappymail/pull/2190)
+
+### Fixed
+- preg_match(): Compilation failed: missing closing parenthesis in MailSo/Imap/Section.php
+- Folder ACL failed due to conflict between RFC 2086 and RFC 4314
+- Folder ACL failed on UTF-8 foldernames
+- TypeError: RainLoop\Plugins\Manager::AddHook(): Argument #2 ($mCallbak) must be of type callable, array given
+- Issue with Quoted-Printable Parser Breaking Image URLs
+  [#1963](https://github.com/the-djmaze/snappymail/issues/1963)
+- NetClient: Connect() with a socket already open kept the old connection - by @jmrapin
+  [#2134](https://github.com/the-djmaze/snappymail/pull/2134)
+- Show images: the CSS background loop tested the leftover src of the <img> loop instead of its own url - by @jmrapin
+  [#2134](https://github.com/the-djmaze/snappymail/pull/2134)
+- OpenPGP signature verification still failed when there are multiple keys
+  [#2172](https://github.com/the-djmaze/snappymail/issues/2172)
+- Class "RainLoop\Providers\AddressBook\VCard" not found in Legacy.php
+  [#2177](https://github.com/the-djmaze/snappymail/issues/2177)
+- Deleting an e-mail does not select a new one like before
+  [#2178](https://github.com/the-djmaze/snappymail/issues/2178)
+- Min font size default of 5px affecting message text display generally
+  [#2179](https://github.com/the-djmaze/snappymail/issues/2179)
+- IMAP: read a literal right after "<origin>" with no space - by @filippogiuliani
+  [#2183](https://github.com/the-djmaze/snappymail/pull/2183)
+- Umlauts/special characters shown as replacement characters (�) in decrypted S/MIME messages - by @kimusan
+  [Tachyon #32](https://github.com/kimusan/Tachyon/issues/32)
+- No way to choose S/MIME over PGP when both are configured - by @kimusan
+  [Tachyon #55](https://github.com/kimusan/Tachyon/issues/55)
+- Import keys from server button had no user feedback - by @kimusan
+  [Tachyon commit 220c12b](https://github.com/kimusan/Tachyon/commit/220c12b5db5c59710c94e34d6e266337f0f08414)
+
+### Changed
+- Logo light-dark improvements, including PWA
+- Admin packages list is sorted
+- Harden request handling for some functions
+- Expose AbstractViewSettings to extensions/plugins
+- Auto-fill `from` email address is now optional
+  [#1805](https://github.com/the-djmaze/snappymail/issues/1805)
+- Ignore SIGCHLD when child process exits with status 0 - by @GregThib
+  [#2192](https://github.com/the-djmaze/snappymail/pull/2192)
+
+### Nextcloud
+- import Tachyon settings
+- personal settings: escape email/password - by @jmrapin
+  [#2134](https://github.com/the-djmaze/snappymail/pull/2134)
+- Nextcloud contacts suggestions: catch Throwable, so a PHP Error during the lookup returns no suggestions instead of failing the request. - by @jmrapin
+  [#2134](https://github.com/the-djmaze/snappymail/pull/2134)
+
+
 ## 3.2.1 – 2026-12-02
 
 ### Fixed
@@ -230,7 +359,7 @@
   [GHSA-wxf6-3mh5-rcj6](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-wxf6-3mh5-rcj6)
 - Eight issues in SnappyMail v2.38.2 - by @ZaphodB
   [GHSA-crj4-pmx2-cxqm](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-crj4-pmx2-cxqm)
-- SnappyMail: update/extension channel accepts forged TLS certificates → MITM attacker achieves RCE (zero-interaction on Nextcloud app updates) + admin→server-RCE via log-path webshell + SSRF batch - by @jaykijay
+- update/extension channel accepts forged TLS certificates → MITM attacker achieves RCE (zero-interaction on Nextcloud app updates) + admin→server-RCE via log-path webshell + SSRF batch - by @jaykijay
   [GHSA-9cmw-3ghj-9q55](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-9cmw-3ghj-9q55)
 - Stored XSS via javascript: URLs in Email Links - by @wyx98765
   [GHSA-7463-5wp4-wx54](https://github.com/the-djmaze/snappymail/security/advisories/GHSA-7463-5wp4-wx54)

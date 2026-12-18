@@ -122,12 +122,11 @@ class Utils
 
 	public static function WebVersionPath(): string
 	{
-		return self::WebPath() . 'snappymail/v/' . APP_VERSION . '/';
 		/**
 		 * TODO: solve this to support other paths.
 		 * https://github.com/the-djmaze/snappymail/issues/685
 		 */
-//		return self::WebPath() . \str_replace(APP_INDEX_ROOT_PATH, '', APP_VERSION_ROOT_PATH);
+		return self::WebPath() . \str_replace('\\', '/', \APP_VERSION_PATH) . '/';
 	}
 
 	public static function WebStaticPath(string $path = ''): string
@@ -153,13 +152,36 @@ class Utils
 		return true;
 	}
 
+	public static function mkdir(string $directory, bool $throwException = true): bool
+	{
+		\clearstatcache();
+		if (!\is_dir($directory)) {
+			if (!\mkdir($directory, 0700, true)) {
+				// Another request may create it concurrently, so only fail when it still doesn't exist
+				\clearstatcache();
+				if (!\is_dir($directory)) {
+					if ($throwException) {
+						throw new \RuntimeException("Failed to create directory: {$directory}");
+					}
+					return false;
+				}
+			} else {
+				\clearstatcache();
+			}
+		}
+/*
+		if (!\is_writable($directory)) {
+			throw new \Exception("Failed to access directory {$directory}");
+		}
+*/
+		return \is_writable($directory);
+	}
+
 	public static function saveFile(string $filename, string $data): void
 	{
 		$dir = \dirname($filename);
-		if (!\is_dir($dir) && !\mkdir($dir, 0700, true)) {
-			throw new \RuntimeException('Failed to create directory "'.$dir.'"');
-		}
-		if (false === \file_put_contents($filename, $data)) {
+		static::mkdir($dir);
+		if (false === \file_put_contents($filename, $data, \LOCK_EX)) {
 			throw new \RuntimeException('Failed to save file "'.$filename.'"');
 		}
 		\clearstatcache(true, $filename);

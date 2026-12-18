@@ -6,8 +6,8 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	const
 		NAME = 'Nextcloud',
-		VERSION = '3.1.0',
-		RELEASE  = '2026-12-02',
+		VERSION = '3.1.1',
+		RELEASE  = '2026-12-14',
 		CATEGORY = 'Integrations',
 		DESCRIPTION = 'Integrate with Nextcloud v25+',
 		REQUIRED = '3.0.0';
@@ -90,13 +90,15 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$selectedUri = $this->UserSettings()->GetConf(self::ADDRESSBOOK_SETTINGS_KEY, $defaultUri);
 		$ignoreSystemAddressbook = $this->Config()->Get('plugin', self::IGNORE_SYSTEM_ADDRESSBOOK_KEY, self::IGNORE_SYSTEM_ADDRESSBOOK_DEFAULT_VALUE);
 
+		include_once __DIR__ . '/NextcloudUserAddressBook.php';
+
 		foreach ($contactsManager->getUserAddressBooks() as $addressBook) {
 			if ($ignoreSystemAddressbook && $addressBook->isSystemAddressBook()) {
 				$contactsManager->unregisterAddressBook($addressBook);
 				continue;
 			}
 
-			$book = new AddressBook();
+			$book = new NextcloudUserAddressBook();
 			$book->uri = $addressBook->getUri();
 			$book->name = $addressBook->getDisplayName();
 			if (strcmp($selectedUri, $book->uri) === 0) {
@@ -222,7 +224,7 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 		if ($sSaveFolder && !empty($aValues['folder']) && !empty($aValues['uid'])) {
 			$oActions = \RainLoop\Api::Actions();
 			$oMailClient = $oActions->MailClient();
-			if (!$oMailClient->IsLoggined()) {
+			if (!$oMailClient->ImapClient()->IsLoggined()) {
 				$oAccount = $oActions->getAccountFromToken();
 				$oAccount->ImapConnectAndLogin($oActions->Plugins(), $oMailClient->ImapClient(), $oActions->Config());
 			}
@@ -572,11 +574,4 @@ class NextcloudPlugin extends \RainLoop\Plugins\AbstractPlugin
 	{
 		return $this->SettingsProvider()->Load($this->Account());
 	}
-}
-
-class AddressBook
-{
-	public string $uri;
-	public string $name;
-	public bool $selected = false;
 }

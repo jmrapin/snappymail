@@ -28,8 +28,8 @@
 		"PASSWORD": "Пароль",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Запам'ятати",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Запам'ятати для цього сеансу",
+		"REMEMBER_PERMANENT": "Запам'ятати назавжди",
 		"REPLY_TO": "Відповідь сюди",
 		"SAVE": "Зберегти",
 		"SAVE_CHANGES": "Зберегти зміни?",
@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Змінити пароль",
 		"CURRENT_PASS": "Поточна пароль",
 		"NEW_PASS": "Новий пароль",
-		"ASK_CRYPTKEY_PASS": "Ваш пароль змінено. Щоб розшифрувати дані, введіть старий пароль"
+		"ASK_CRYPTKEY_PASS": "Ваш пароль змінено. Щоб розшифрувати дані, введіть старий пароль",
+		"NO_SIGNING_KEY": "No signing key for this identity",
+		"NO_KEY_FOR": "No public key for %EMAIL%",
+		"NO_RECIPIENTS": "Add a recipient first",
+		"SIGN_METHOD": "Signing method",
+		"ENCRYPT_METHOD": "Encryption method",
+		"ASK_FALLBACK": "%FAILED% failed. Use %NEXT% instead?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Імпорт OpenPGP ключа",
@@ -469,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Автовихід",
 		"FORGET_KEY_PASS": "Забувати пароль private key",
 		"NEVER": "Ніколи",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Запам'ятана парольна фраза"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Мова",
@@ -577,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Імпортувати з сервера",
 		"TITLE_PRIVATE": "Приватний",
 		"TITLE_PUBLIC": "Публічний",
-		"GET_MAILVELOPE": "Отримати Mailvelope розширення для браузера."
+		"GET_MAILVELOPE": "Отримати Mailvelope розширення для браузера.",
+		"IMPORT_NONE_FOUND": "No OpenPGP keys are stored on the server.",
+		"IMPORT_ADDED": "%COUNT% key(s) imported.",
+		"IMPORT_ALL_KNOWN": "All %COUNT% key(s) on the server are already in your keyring."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Сполучення клавіш",

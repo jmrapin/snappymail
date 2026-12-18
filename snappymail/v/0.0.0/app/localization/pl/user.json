@@ -28,8 +28,8 @@
 		"PASSWORD": "Hasło",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Zapamiętaj",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Zapamiętaj na tę sesję",
+		"REMEMBER_PERMANENT": "Zapamiętaj na stałe",
 		"REPLY_TO": "Odpisz do",
 		"SAVE": "Zapisz",
 		"SAVE_CHANGES": "Zapisać zmiany?",
@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Zmień hasło",
 		"CURRENT_PASS": "Aktualne hasło",
 		"NEW_PASS": "Nowe hasło",
-		"ASK_CRYPTKEY_PASS": "Hasło logowania zostało zmienione. Aby odszyfrować dane, wpisz swoje stare hasło logowania"
+		"ASK_CRYPTKEY_PASS": "Hasło logowania zostało zmienione. Aby odszyfrować dane, wpisz swoje stare hasło logowania",
+		"NO_SIGNING_KEY": "Brak klucza podpisującego dla tej tożsamości",
+		"NO_KEY_FOR": "Brak klucza publicznego dla %EMAIL%",
+		"NO_RECIPIENTS": "Najpierw dodaj odbiorcę",
+		"SIGN_METHOD": "Metoda podpisywania",
+		"ENCRYPT_METHOD": "Metoda szyfrowania",
+		"ASK_FALLBACK": "%FAILED% nie powiodło się. Użyć zamiast tego %NEXT%?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importowanie klucza OpenPGP",
@@ -339,7 +345,7 @@
 	},
 	"SMIME": {
 		"POPUP_IMPORT_TITLE": "Importuj certyfikat S\/MIME",
-		"CERTIFICATE": "Certificate",
+		"CERTIFICATE": "Certyfikat",
 		"CERTIFICATECHAIN": "Intermediate Certificate(s)",
 		"CERTIFICATES": "Certyfikaty S\/MIME",
 		"SIGNED_MESSAGE": "Wiadomość podpisana S\/MIME",
@@ -443,7 +449,7 @@
 		"IMAGEUPLOAD": "Wybierz obraz",
 		"UNDO": "Cofnij",
 		"REDO": "Ponów",
-		"REMOVESTYLE": "Remove style"
+		"REMOVESTYLE": "Usuń style"
 	},
 	"SETTINGS_LABELS": {
 		"GENERAL": "Ogólne",
@@ -469,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Automatyczne wylogowanie",
 		"FORGET_KEY_PASS": "Zapomnij hasło klucza prywatnego",
 		"NEVER": "Nigdy",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Zapamiętane hasło"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Język",
@@ -577,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Import from server",
 		"TITLE_PRIVATE": "Prywatny",
 		"TITLE_PUBLIC": "Publiczny",
-		"GET_MAILVELOPE": "Pobierz dodatek do przeglądarki Mailvelope."
+		"GET_MAILVELOPE": "Pobierz dodatek do przeglądarki Mailvelope.",
+		"IMPORT_NONE_FOUND": "Na serwerze nie są przechowywane żadne klucze OpenPGP.",
+		"IMPORT_ADDED": "Zaimportowano %COUNT% klucz(e)(y).",
+		"IMPORT_ALL_KNOWN": "Wszystkie %COUNT% klucz(e)(y) na serwerze znajdują się już w Twoim zestawie kluczy."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Pomoc dotycząca skrótów klawiaturowych",
@@ -626,7 +635,7 @@
 		"DomainAlreadyExists": "Domena już istnieje",
 		"DomainNotAllowed": "Domena jest niedozwolona",
 		"AccountNotAllowed": "Konto nie jest dozwolone",
-		"CryptKeyError": "Your login passphrase has changed",
+		"CryptKeyError": "Twoje hasło logowania zostało zmienione",
 		"ContactsSyncError": "Błąd synchronizacji kontaktów",
 		"CantGetMessageList": "Nie można pobrać listy wiadomości",
 		"CantGetMessage": "Nie można pobrać wiadomości",

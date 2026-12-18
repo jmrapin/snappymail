@@ -71,9 +71,7 @@ class MailClient
 			MimeHeader::IMPORTANCE,
 			MimeHeader::X_PRIORITY,
 			MimeHeader::X_DRAFT_INFO,
-//			MimeHeader::RETURN_RECEIPT_TO,
 			MimeHeader::DISPOSITION_NOTIFICATION_TO,
-			MimeHeader::X_CONFIRM_READING_TO,
 			MimeHeader::AUTHENTICATION_RESULTS,
 			MimeHeader::X_DKIM_AUTHENTICATION_RESULTS,
 			MimeHeader::LIST_UNSUBSCRIBE,
@@ -804,7 +802,7 @@ class MailClient
 		$aUids = null;
 
 		$message_list_limit = $this->oImapClient->Settings->message_list_limit;
-		if (100 > $message_list_limit || $message_list_limit > $oInfo->MESSAGES) {
+		if ($oParams->bUseThreads || 100 > $message_list_limit || $message_list_limit > $oInfo->MESSAGES) {
 			$message_list_limit = 0;
 		}
 

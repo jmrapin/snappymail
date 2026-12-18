@@ -481,6 +481,21 @@ abstract class Utils
 		return \preg_replace('#[|\\\\?*<":>+\\[\\]/&\\pC]#su', '-', $sFileName);
 	}
 
+	/**
+	 * Characters are replaced as: hash + hex + minus (#[0-9A-F]{2}-)
+	 * I don't think there is any conflicting setup this way
+	 * https://github.com/the-djmaze/snappymail/security/advisories/GHSA-m3v9-gh63-3jc8
+	 */
+	public static function encodeFileName(string $sFileName): string
+	{
+		$sFileName = \preg_replace('#[\\pC]+#u', '', $sFileName);
+		return \preg_replace_callback(
+			'@[#|\\\\?*<":>+\\[\\]/&]+@',
+			fn($match) => '#' . \bin2hex($match[0]) . '-',
+			$sFileName
+		);
+	}
+
 	public static function Trim(string $sValue): string
 	{
 		return \trim(\preg_replace('/^[\x00-\x1F]+|[\x00-\x1F]+$/Du', '', \trim($sValue)));
@@ -665,21 +680,6 @@ abstract class Utils
 
 	public static function mkdir(string $directory): void
 	{
-		\clearstatcache();
-		if (!\is_dir($directory)) {
-			if (!\mkdir($directory, 0700, true)) {
-				// Another request may create it concurrently, so only fail when it still doesn't exist
-				\clearstatcache();
-				if (!\is_dir($directory)) {
-					throw new \RuntimeException("Failed to create directory {$directory}");
-				}
-			}
-			\clearstatcache();
-		}
-/*
-		if (!\is_writable($directory)) {
-			throw new \Exception("Failed to access directory {$directory}");
-		}
-*/
+		\RainLoop\Utils::mkdir($directory);
 	}
 }

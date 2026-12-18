@@ -24,8 +24,6 @@ class Attachment
 
 	private string $sFileName;
 
-//	private int $iFileSize;
-
 	private string $sContentID;
 
 	private bool $bIsInline;
@@ -41,13 +39,25 @@ class Attachment
 	/**
 	 * @param resource $rResource
 	 */
-	function __construct($rResource, string $sFileName, int $iFileSize, bool $bIsInline,
-		bool $bIsLinked, string $sContentID, array $aCustomContentTypeParams = [],
-		string $sContentLocation = '', string $sContentType = '')
-	{
+	function __construct(
+		$rResource,
+		string $sFileName,
+		bool $bIsInline = false,
+		bool $bIsLinked = false,
+		string $sContentID = '',
+		array $aCustomContentTypeParams = [],
+		string $sContentLocation = '',
+		string $sContentType = ''
+	) {
+		if (!\is_resource($rResource)) {
+			if (\is_string($rResource) && \strlen($rResource)) {
+				$rResource = \MailSo\Base\ResourceRegistry::CreateMemoryResourceFromString($rResource);
+			} else {
+				throw new \Exception('Invalid attachment resource');
+			}
+		}
 		$this->rResource = $rResource;
 		$this->sFileName = $sFileName;
-//		$this->iFileSize = $iFileSize;
 		$this->bIsInline = $bIsInline;
 		$this->bIsLinked = $bIsLinked;
 		$this->sContentID = $sContentID;
@@ -115,14 +125,14 @@ class Attachment
 
 		$oAttachmentPart->Headers->append(
 			new Header(Enumerations\Header::CONTENT_TYPE,
-				$this->ContentType().
+				$this->sContentType.
 				($oContentTypeParameters ? '; '.$oContentTypeParameters : '')
 			)
 		);
 
 		$oAttachmentPart->Headers->append(
 			new Header(Enumerations\Header::CONTENT_DISPOSITION,
-				($this->isInline() ? 'inline' : 'attachment').
+				($this->bIsInline ? 'inline' : 'attachment').
 				($oContentDispositionParameters ? '; '.$oContentDispositionParameters : '')
 			)
 		);
@@ -139,9 +149,9 @@ class Attachment
 			);
 		}
 
-		$oAttachmentPart->Body = $this->Resource();
+		$oAttachmentPart->Body = $this->rResource;
 
-		if ('message/rfc822' !== \strtolower($this->ContentType())) {
+		if ('message/rfc822' !== \strtolower($this->sContentType)) {
 			$oAttachmentPart->Headers->append(
 				new Header(
 					Enumerations\Header::CONTENT_TRANSFER_ENCODING,

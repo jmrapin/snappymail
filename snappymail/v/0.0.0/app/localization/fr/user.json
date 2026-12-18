@@ -28,8 +28,8 @@
 		"PASSWORD": "Mot de passe",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Se souvenir",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Se souvenir pour cette session",
+		"REMEMBER_PERMANENT": "Se souvenir définitivement",
 		"REPLY_TO": "Répondre à",
 		"SAVE": "Enregistrer",
 		"SAVE_CHANGES": "Enregistrer les modifications?",
@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Changer la phrase secrète",
 		"CURRENT_PASS": "Phrase secrète actuelle",
 		"NEW_PASS": "Nouvelle phrase secrète",
-		"ASK_CRYPTKEY_PASS": "Votre phrase secrète de connexion a été changé. Veuillez fournir votre ancien mot de passe de connexion pour décrypter les données"
+		"ASK_CRYPTKEY_PASS": "Votre phrase secrète de connexion a été changé. Veuillez fournir votre ancien mot de passe de connexion pour décrypter les données",
+		"NO_SIGNING_KEY": "Aucune clé de signature pour cette identité",
+		"NO_KEY_FOR": "Aucune clé publique pour %EMAIL%",
+		"NO_RECIPIENTS": "Ajoutez d'abord un destinataire",
+		"SIGN_METHOD": "Méthode de signature",
+		"ENCRYPT_METHOD": "Méthode de chiffrement",
+		"ASK_FALLBACK": "%FAILED% a échoué. Utiliser %NEXT% à la place ?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Importer la clef OpenPGP",
@@ -469,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Déconnexion automatique",
 		"FORGET_KEY_PASS": "Oublier la phrase secrète de la clé privée",
 		"NEVER": "Jamais",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Phrase secrète mémorisée"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Langue",
@@ -577,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Importer depuis le serveur",
 		"TITLE_PRIVATE": "Privée",
 		"TITLE_PUBLIC": "Publique",
-		"GET_MAILVELOPE": "Obtenez le module complémentaire de navigateur Mailvelope"
+		"GET_MAILVELOPE": "Obtenez le module complémentaire de navigateur Mailvelope",
+		"IMPORT_NONE_FOUND": "Aucune clé OpenPGP n'est stockée sur le serveur.",
+		"IMPORT_ADDED": "%COUNT% clé(s) importée(s).",
+		"IMPORT_ALL_KNOWN": "Les %COUNT% clé(s) du serveur sont déjà dans votre trousseau."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Aide pour les raccourcis clavier",

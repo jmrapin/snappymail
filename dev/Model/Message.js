@@ -512,8 +512,8 @@ export class MessageModel extends AbstractModel {
 	popupMessage(print) {
 		const
 			timeStampInUTC = this.dateTimestamp() || 0,
-			ccLine = this.cc.toString(),
-			bccLine = this.bcc.toString(),
+			ccLine = this.cc.toHTML(),
+			bccLine = this.bcc.toHTML(),
 			m = 0 < timeStampInUTC ? new Date(timeStampInUTC * 1000) : null,
 			win = open('', 'sm-msg-'+this.requestHash
 				,SettingsUserStore.messageNewWindow() ? 'innerWidth=' + elementById('V-MailMessageView').clientWidth : ''
@@ -521,9 +521,9 @@ export class MessageModel extends AbstractModel {
 			sdoc = win.document,
 			subject = encodeHtml(this.subject()),
 			mode = this.isHtml() ? 'div' : 'pre',
-			to = `<div>${encodeHtml(i18n('GLOBAL/TO'))}: ${encodeHtml(this.to)}</div>`
-				+ (ccLine ? `<div>${encodeHtml(i18n('GLOBAL/CC'))}: ${encodeHtml(ccLine)}</div>` : '')
-				+ (bccLine ? `<div>${encodeHtml(i18n('GLOBAL/BCC'))}: ${encodeHtml(bccLine)}</div>` : ''),
+			to = `<div>${encodeHtml(i18n('GLOBAL/TO'))}: ${this.to.toHTML()}</div>`
+				+ (ccLine ? `<div>${encodeHtml(i18n('GLOBAL/CC'))}: ${ccLine}</div>` : '')
+				+ (bccLine ? `<div>${encodeHtml(i18n('GLOBAL/BCC'))}: ${bccLine}</div>` : ''),
 			style = getComputedStyle(doc.querySelector('.messageView')),
 			prop = property => style.getPropertyValue(property);
 		let attachments = '';
@@ -735,7 +735,11 @@ export class MessageModel extends AbstractModel {
 			await Remote.post('SMimeDecryptMessage', null, params).then(response => {
 				if (response?.Result?.data) {
 					message.smimeDecrypted(true);
-					MimeToMessage(response.Result.data, message);
+					// Sent base64 so the raw MIME bytes survive the JSON response,
+					// which would otherwise replace anything that is not valid UTF-8.
+					// atob gives a byte-per-character string, which is what the MIME
+					// parser wants before it applies each part's declared charset.
+					MimeToMessage(atob(response.Result.data), message);
 					message.html() ? message.viewHtml() : message.viewPlain();
 					pass && pass.remember && Passphrases.handle(identity, pass.password);
 					if ('signed' in response.Result) {
@@ -759,11 +763,12 @@ export class MessageModel extends AbstractModel {
 			params.folder = message.folder;
 			params.uid = message.uid;
 			params.bodyPart = data.bodyPart?.raw;
-			params.sigPart = data.sigPart?.bodyRaw;
+			params.sigPart = data.sigPart?.rawBody;
 			Remote.post('SMimeVerifyMessage', null, params).then(response => {
 				if (response?.Result) {
 					if (response.Result.body) {
-						MimeToMessage(response.Result.body, message);
+						// base64, as with decrypt above
+						MimeToMessage(atob(response.Result.body), message);
 						message.html() ? message.viewHtml() : message.viewPlain();
 					}
 					data.success = response.Result.success;

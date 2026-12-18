@@ -215,27 +215,19 @@ class Message implements \JsonSerializable
 				$oHeaders->ValueByName(MimeHeader::DATE)
 			);
 
-			// Delivery Receipt
-//			$oMessage->sDeliveryReceipt = \trim($oHeaders->ValueByName(MimeHeader::RETURN_RECEIPT_TO));
-
 			// Read Receipt
 			$sReadReceipt = \trim($oHeaders->ValueByName(MimeHeader::DISPOSITION_NOTIFICATION_TO));
-			if (empty($sReadReceipt)) {
-				$sReadReceipt = \trim($oHeaders->ValueByName(MimeHeader::X_CONFIRM_READING_TO));
-			}
 			if ($sReadReceipt) {
 				try
 				{
-					if (!\MailSo\Mime\Email::Parse($sReadReceipt)) {
-						$sReadReceipt = '';
+					if (\MailSo\Mime\Email::Parse($sReadReceipt)) {
+						$oMessage->ReadReceipt = $sReadReceipt;
 					}
 				}
 				catch (\Throwable $oException)
 				{
-					$sReadReceipt = '';
 				}
 			}
-			$oMessage->ReadReceipt = $sReadReceipt;
 
 			if ($spam = $oHeaders->ValueByName(MimeHeader::X_SPAMD_RESULT)) {
 				if (\preg_match('/\\[([\\d\\.-]+)\\s*\\/\\s*([\\d\\.]+)\\];/', $spam, $match)) {

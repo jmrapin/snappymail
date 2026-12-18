@@ -12,7 +12,7 @@ import { doc,
 } from 'Common/Globals';
 import { arrayLength } from 'Common/Utils';
 import { computedPaginatorHelper, showMessageComposer, populateMessageBody,
-	downloadZip, moveAction, unrouteMessage
+	downloadZip, moveAction
 } from 'Common/UtilsUser';
 import { FileInfo, RFC822 } from 'Common/File';
 import { isFullscreen, toggleFullscreen } from 'Common/Fullscreen';
@@ -153,7 +153,7 @@ export class MailMessageList extends AbstractViewRight {
 						if (!current || email != current.id) {
 							current = {
 								id: email,
-								label: msg.from[0]?.toLine(),
+								label: msg.from[0]?.toString(),
 								search: 'from=' + email,
 								messages: []
 							};
@@ -379,8 +379,6 @@ export class MailMessageList extends AbstractViewRight {
 			);
 		} else {
 			moveMessagesToFolderType(FolderType.Trash);
-//			history.back();
-//			unrouteMessage();
 		}
 	}
 

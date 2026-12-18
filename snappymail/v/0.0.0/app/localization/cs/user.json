@@ -28,8 +28,8 @@
 		"PASSWORD": "Heslo",
 		"SHOW_PASSPHRASE": "Show passphrase",
 		"REMEMBER": "Zapamatovat",
-		"REMEMBER_FOR_SESSION": "Remember for this Session",
-		"REMEMBER_PERMANENT": "Remember Permanently",
+		"REMEMBER_FOR_SESSION": "Zapamatovat pro tuto relaci",
+		"REMEMBER_PERMANENT": "Zapamatovat trvale",
 		"REPLY_TO": "Adresa odpovědi",
 		"SAVE": "Uložit",
 		"SAVE_CHANGES": "Uložit změny?",
@@ -133,8 +133,8 @@
 		"QUOTA_SIZE": "Používáte <strong>%SIZE% (%PROC%%)<\/strong> z vašich <strong>%LIMIT%<\/strong>",
 		"SORT": "Seřadit",
 		"NO_SORT": "Server nepodporuje řazení",
-		"SORT_ARRIVAL_ASC": "Arrived ascending",
-		"SORT_ARRIVAL_DESC": "Arrived descending",
+		"SORT_ARRIVAL_ASC": "Přijaté vzestupně",
+		"SORT_ARRIVAL_DESC": "Přijaté sestupně",
 		"SORT_DATE_ASC": "Datum vzestupně",
 		"SORT_DATE_DESC": "Datum sestupně",
 		"SORT_SIZE_ASC": "Velikost vzestupně",
@@ -318,7 +318,13 @@
 		"CHANGE_PASS": "Změnit heslo",
 		"CURRENT_PASS": "Aktuální heslo",
 		"NEW_PASS": "Nové heslo",
-		"ASK_CRYPTKEY_PASS": "Vaše přihlašovací heslo se změnilo. Vyplňte prosím své staré přihlašovací heslo pro dešifrování dat"
+		"ASK_CRYPTKEY_PASS": "Vaše přihlašovací heslo se změnilo. Vyplňte prosím své staré přihlašovací heslo pro dešifrování dat",
+		"NO_SIGNING_KEY": "Chybí podpisový klíč pro tuto identitu",
+		"NO_KEY_FOR": "Žádný veřejný klíč pro %EMAIL%",
+		"NO_RECIPIENTS": "Nejprve přidejte příjemce",
+		"SIGN_METHOD": "Přihlašovací metoda",
+		"ENCRYPT_METHOD": "Metoda šifrování",
+		"ASK_FALLBACK": "%FAILED% selhal. Použít raději %NEXT%?"
 	},
 	"OPENPGP": {
 		"POPUP_IMPORT_TITLE": "Import OpenPGP klíče",
@@ -469,7 +475,7 @@
 		"LABEL_AUTOLOGOUT": "Automatické odhlášení",
 		"FORGET_KEY_PASS": "Zapomenout heslo k soukromému klíči",
 		"NEVER": "Nikdy",
-		"LABEL_STORED_PASS": "Remembered Passphrase"
+		"LABEL_STORED_PASS": "Zapamatovaná přístupová fráze"
 	},
 	"SETTINGS_GENERAL": {
 		"LANGUAGE": "Jazyk",
@@ -577,7 +583,10 @@
 		"IMPORT_FROM_SERVER": "Importovat ze serveru",
 		"TITLE_PRIVATE": "Soukromý",
 		"TITLE_PUBLIC": "Veřejný",
-		"GET_MAILVELOPE": "Získat rozšíření Mailvelope pro prohlížeč"
+		"GET_MAILVELOPE": "Získat rozšíření Mailvelope pro prohlížeč",
+		"IMPORT_NONE_FOUND": "Na serveru nejsou uloženy žádné klíče OpenPGP.",
+		"IMPORT_ADDED": "%COUNT% klíč(ů) nahráno.",
+		"IMPORT_ALL_KNOWN": "Všechny nalezené klíče ze serveru (počet: %COUNT%) již máte v klíčence."
 	},
 	"SHORTCUTS_HELP": {
 		"LEGEND_SHORTCUTS_HELP": "Klávesové zkratky",

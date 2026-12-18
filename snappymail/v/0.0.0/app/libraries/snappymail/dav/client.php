@@ -66,6 +66,7 @@ class Client
 		$this->HTTP->max_response_kb = 0;
 		$this->HTTP->timeout = 15; // timeout in seconds.
 		$this->HTTP->max_redirects = 0;
+		$this->HTTP->block_private_ips = false;
 	}
 
 	/**
@@ -126,7 +127,7 @@ class Client
 			}
 		}
 		\SnappyMail\Log::debug('DAV', "{$method} {$url}" . ($body ? "\n\t" . \str_replace("\n", "\n\t", $body) : ''));
-		if ($this->sPreemptiveAuth->length() && !isset($headers['Authorization'])) {
+		if ($this->sPreemptiveAuth && $this->sPreemptiveAuth->length() && !isset($headers['Authorization'])) {
 			$headers['Authorization'] = $this->sPreemptiveAuth->getValue();
 		}
 		$response = $this->HTTP->doRequest($method, $url, $body, $headers);

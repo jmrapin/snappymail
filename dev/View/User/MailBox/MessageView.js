@@ -83,6 +83,13 @@ export class MailMessageView extends AbstractViewRight {
 		super();
 
 		const
+			moveMessage = (folderType, bDelete) => {
+				const message = currentMessage();
+				if (message) {
+					rl.app.moveMessagesToFolderType(folderType, message.folder, new Set([message.uid]), bDelete);
+				}
+			},
+
 			/**
 			 * @param {Function} fExecute
 			 * @param {Function} fCanExecute = true
@@ -101,14 +108,7 @@ export class MailMessageView extends AbstractViewRight {
 				createCommand(() => this.replyOrforward(type), this.canBeRepliedOrForwarded),
 
 			createCommandActionHelper = (folderType, bDelete) =>
-				createCommand(() => {
-					const message = currentMessage();
-					if (message) {
-						history.back();
-//						this.closeMessage();
-						rl.app.moveMessagesToFolderType(folderType, message.folder, new Set([message.uid]), bDelete);
-					}
-				}, this.messageVisible),
+				createCommand(() => moveMessage(folderType, bDelete), this.messageVisible),
 
 			createCommandSetHelper = action =>
 				createCommand(() => setAction(action), this.messageVisible);
@@ -253,7 +253,7 @@ export class MailMessageView extends AbstractViewRight {
 					}
 					this.viewHash = message.hash;
 					// TODO: make first param a user setting #683
-					this.viewFromShort(message.from.toString(false, true));
+					this.viewFromShort(message.from.toHTML(true));
 					this.dkimData(message.dkim[0] || ['none', '', '']);
 					this.spfData(message.spf[0] || ['none', '', '']);
 					this.dmarcData(message.dmarc[0] || ['none', '', '']);
@@ -286,12 +286,7 @@ export class MailMessageView extends AbstractViewRight {
 				if (UNUSED_OPTION_VALUE === FolderUserStore.trashFolder()) {
 					setAction(MessageSetAction.SetDeleted);
 				} else {
-					const message = currentMessage();
-					if (message) {
-						rl.app.moveMessagesToFolderType(FolderType.Trash, message.folder, new Set([message.uid]));
-//						history.back();
-						this.closeMessage();
-					}
+					moveMessage(FolderType.Trash);
 				}
 			}, this.messageVisible);
 		// User setting !hideDeleted && !immediatelyMoveToTrash ??

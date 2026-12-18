@@ -35,7 +35,9 @@ foreach ($files as $fileinfo) {
 $terser = ROOT_DIR . '/node_modules/terser/bin/terser';
 
 $manifest = [];
-require ROOT_DIR . '/snappymail/v/0.0.0/app/libraries/RainLoop/Plugins/AbstractPlugin.php';
+
+require_once SNAPPYMAIL_LIBRARIES_PATH . 'RainLoop/Plugins/AbstractPlugin.php';
+
 $keys = [
 	'author',
 	'category',
@@ -97,6 +99,7 @@ $released = [
 	'proxy-mapping',
 	'search-filters',
 	'security-mxss',
+	'send-later',
 	'send-save-in',
 	'set-remote-addr',
 	'smtp-use-from-adr-account',
@@ -226,5 +229,3 @@ if (!isset($options['plugin'])) {
 		file_put_contents(dirname(PLUGINS_DEST_DIR) . "/packages.json", $manifest);
 	}
 }
-
-exit;

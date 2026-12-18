@@ -15,10 +15,9 @@ abstract class Upgrade
 				$aEmail = \explode('@', \basename($sDomainDir));
 				$sDomain = \trim(1 < \count($aEmail) ? \array_pop($aEmail) : '');
 				$sNewDir = $sDataPath
-					.'/'.\MailSo\Base\Utils::SecureFileName($sDomain ?: 'unknown.tld')
-					.'/'.\MailSo\Base\Utils::SecureFileName(\implode('@', $aEmail) ?: '.unknown');
-//				\MailSo\Base\Utils::mkdir($sNewDir)
-				if (\is_dir($sNewDir) || \mkdir($sNewDir, 0700, true)) {
+					.'/'.\MailSo\Base\Utils::encodeFileName($sDomain ?: 'unknown.tld')
+					.'/'.\MailSo\Base\Utils::encodeFileName(\implode('@', $aEmail) ?: '.unknown');
+				if (\RainLoop\Utils::mkdir($sNewDir, false)) {
 					foreach (\glob("{$sDomainDir}/*") as $sItem) {
 						$sName = \basename($sItem);
 						if ('sign_me' === $sName) {
@@ -245,9 +244,8 @@ abstract class Upgrade
 	{
 		\clearstatcache(true);
 		\umask(0022);
-		$target = \rtrim(APP_INDEX_ROOT_PATH, '\\/');
 		// Prevent Apache access error due to directories being 0700
-		foreach (\glob("{$target}/snappymail/v/*", \GLOB_ONLYDIR) as $dir) {
+		foreach (\glob(\dirname(APP_VERSION_ROOT_PATH) . '/*', \GLOB_ONLYDIR) as $dir) {
 			\chmod($dir, 0755);
 			foreach (['static','themes'] as $folder) {
 				\chmod("{$dir}/{$folder}", 0755);

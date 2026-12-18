@@ -1,6 +1,7 @@
 import ko from 'ko';
 
 import {
+	ScopeCompose,
 	Notifications,
 	UploadErrorCode
 } from 'Common/Enums';
@@ -10,7 +11,7 @@ import {
 	FolderType
 } from 'Common/EnumsUser';
 
-import { pInt, isArray, arrayLength, b64Encode } from 'Common/Utils';
+import { pInt, isArray, arrayLength } from 'Common/Utils';
 import { encodeHtml, htmlToPlain } from 'Common/Html';
 import { HtmlEditor } from 'Common/HtmlEditor';
 import { koArrayWithDestroy, addObservablesTo, addComputablesTo, addSubscribablesTo } from 'External/ko';
@@ -21,6 +22,7 @@ import { serverRequest } from 'Common/Links';
 import { i18n, getNotification, getUploadErrorDescByCode, timestampToString } from 'Common/Translator';
 import { setFolderETag } from 'Common/Cache';
 import { SettingsCapa, SettingsGet, elementById, addShortcut, createElement } from 'Common/Globals';
+import { FileInfo } from 'Common/File';
 //import { exitFullscreen, isFullscreen, toggleFullscreen } from 'Common/Fullscreen';
 
 import { AppUserStore } from 'Stores/User/App';
@@ -57,17 +59,17 @@ import { ContactsPopupView } from 'View/Popup/Contacts';
 
 import { ThemeStore } from 'Stores/Theme';
 
+import { MimePart } from 'Mime/Part';
+
 /*
 let alreadyFullscreen;
 */
 let oLastMessage;
 
 const
-	ScopeCompose = 'Compose',
+	MAILVELOPE = 'Mailvelope',
 
 	tpl = createElement('template'),
-
-	base64_encode = text => text ? b64Encode(text).match(/.{1,76}/g).join('\r\n') : '',
 
 	getEmail = value => addressparser(value)[0]?.email || false,
 
@@ -77,7 +79,7 @@ const
 	 * @returns {string}
 	 */
 	emailArrayToStringLineHelper = (aList, bFriendly) =>
-		aList.filter(item => item.email).map(item => item.toLine(bFriendly)).join(', '),
+		aList.filter(item => item.email).map(item => item.toHTML(false, bFriendly)).join(', '),
 
 	reloadDraftFolder = () => {
 		const draftsFolder = FolderUserStore.draftsFolder();
@@ -103,7 +105,7 @@ const
 	addEmailsTo = (fKoValue, emails) => {
 		if (arrayLength(emails)) {
 			const value = fKoValue().trim(),
-				values = emails.map(item => item ? item.toLine() : null)
+				values = emails.map(item => item ? item.toHTML() : null)
 					.validUnique();
 
 			fKoValue(value + (value ? ', ' :  '') + values.join(', ').trim());
@@ -161,33 +163,6 @@ ko.extenders.toggleSubscribe = (target, options) => {
 	target.subscribe(options[2], options[0]);
 	return target;
 };
-
-class MimePart {
-	constructor() {
-		this.headers = {};
-		this.body = '';
-		this.boundary = '';
-		this.children = [];
-	}
-
-	toString() {
-		const hasSub = this.children.length,
-			boundary = this.boundary || (this.boundary = 'part' + Jua.randomId()),
-			headers = this.headers;
-		if (hasSub && !headers['Content-Type'].includes(boundary)) {
-			headers['Content-Type'] += `; boundary="${boundary}"`;
-		}
-		let result = Object.entries(headers).map(([key, value]) => `${key}: ${value}`).join('\r\n') + '\r\n';
-		if (this.body) {
-			result += '\r\n' + this.body.replace(/\r?\n/g, '\r\n');
-		}
-		if (hasSub) {
-			this.children.forEach(part => result += '\r\n--' + boundary + '\r\n' + part);
-			result += '\r\n--' + boundary + '--\r\n';
-		}
-		return result;
-	}
-}
 
 export class ComposePopupView extends AbstractViewPopup {
 	constructor() {
@@ -261,6 +236,10 @@ export class ComposePopupView extends AbstractViewPopup {
 
 			doSign: false,
 			doEncrypt: false,
+			// Which of the available methods to actually use. Empty means "the first
+			// one", which is what happened before there was a choice.
+			signMethod: '',
+			encryptMethod: '',
 
 			draftsFolder: '',
 			draftUid: 0,
@@ -343,8 +322,40 @@ export class ComposePopupView extends AbstractViewPopup {
 			isDraft: () => this.draftsFolder() && this.draftUid(),
 
 			canEncrypt: () => this.encryptOptions().length,
-			canMailvelope: () => this.encryptOptions.includes('Mailvelope'),
+			canMailvelope: () => this.encryptOptions.includes(MAILVELOPE),
 			canSign: () => this.signOptions().length,
+
+			/**
+			 * Both buttons stay put whenever the account does crypto at all, and
+			 * grey out when they do not apply to this particular message. They
+			 * used to vanish, so adding a recipient without a key silently removed
+			 * the encrypt button, which reads as a fault rather than as a state.
+			 */
+			showCrypto: () => this.canSign() || this.canEncrypt(),
+
+			signTitle: () => {
+				return this.canSign()
+					? this.signOptionsText()
+					: i18n('CRYPTO/NO_SIGNING_KEY');
+			},
+
+			encryptTitle: () => {
+				if (this.canEncrypt()) {
+					return this.encryptOptionsText();
+				}
+				const without = this.recipientsWithoutKey();
+				return without.length
+					? i18n('CRYPTO/NO_KEY_FOR', { EMAIL: without.join(', ') })
+					: i18n('CRYPTO/NO_RECIPIENTS');
+			},
+
+			signMethods: () => this.signOptions().map(option => option[0]),
+			// Mailvelope opens a window of its own and is handled before any of
+			// this, so it is not one of the methods to pick between
+			encryptMethods: () => this.encryptOptions().filter(name => MAILVELOPE !== name),
+			// Nothing to choose when there is only one way to do it
+			canChooseSign: () => 1 < this.signOptions().length,
+			canChooseEncrypt: () => 1 < this.encryptOptions().filter(name => MAILVELOPE !== name).length,
 
 			encryptOptionsText: () => this.encryptOptions().join(', '),
 			signOptionsText: () => this.signOptions().map(o => o[0]).join(', '),
@@ -419,13 +430,13 @@ export class ComposePopupView extends AbstractViewPopup {
 			},
 
 			viewArea: value => {
-				if (!this.mailvelope && 'mailvelope' == value) {
+				if (!this.mailvelope && MAILVELOPE == value) {
 					/**
 					 * Creates an iframe with an editor for a new encrypted mail.
 					 * The iframe will be injected into the container identified by selector.
 					 * https://mailvelope.github.io/mailvelope/Editor.html
 					 */
-					let armored = oLastMessage && oLastMessage.body.classList.contains('mailvelope'),
+					let armored = oLastMessage && oLastMessage.body.classList.contains(MAILVELOPE),
 						text = armored ? oLastMessage.plain() : this.oEditor.getData(),
 						draft = this.isDraft(),
 						encrypted = PgpUserStore.isEncrypted(text),
@@ -709,7 +720,7 @@ export class ComposePopupView extends AbstractViewPopup {
 			(iError, data) => {
 				if (!iError && isArray(data.Result)) {
 					fResponse(
-						data.Result.map(item => (item?.[0] ? (new EmailModel(item[0], item[1])).toLine() : null))
+						data.Result.map(item => (item?.[0] ? (new EmailModel(item[0], item[1])).toHTML() : null))
 						.filter(v => v)
 					);
 				} else if (Notifications.RequestAborted !== iError) {
@@ -1029,19 +1040,19 @@ export class ComposePopupView extends AbstractViewPopup {
 				case ComposeType.Reply:
 				case ComposeType.ReplyAll:
 					sText = '<br><br><p>'
-						+ i18n('COMPOSE/REPLY_MESSAGE_TITLE', { DATETIME: sDate, EMAIL: oLastMessage.from.toString(false, true) })
+						+ i18n('COMPOSE/REPLY_MESSAGE_TITLE', { DATETIME: sDate, EMAIL: oLastMessage.from.toHTML(true) })
 						+ ':</p><blockquote>'
 						+ sText.trim()
 						+ '</blockquote>';
 					break;
 
 				case ComposeType.Forward:
-					sCc = oLastMessage.cc.toString(false, true);
+					sCc = oLastMessage.cc.toHTML(true);
 					sText = '<br><br><p>' + i18n('COMPOSE/FORWARD_MESSAGE_TOP_TITLE') + '</p><div>'
-						+ i18n('GLOBAL/FROM') + ': ' + oLastMessage.from.toString(false, true)
+						+ i18n('GLOBAL/FROM') + ': ' + oLastMessage.from.toHTML(true)
 						+ '<br>'
-						+ i18n('GLOBAL/TO') + ': ' + oLastMessage.to.toString(false, true)
-						+ (sCc.length ? '<br>' + i18n('GLOBAL/CC') + ': ' + sCc : '')
+						+ i18n('GLOBAL/TO') + ': ' + oLastMessage.to.toHTML(true)
+						+ (sCc ? '<br>' + i18n('GLOBAL/CC') + ': ' + sCc : '')
 						+ '<br>'
 						+ i18n('COMPOSE/FORWARD_MESSAGE_TOP_SENT')
 						+ ': '
@@ -1197,7 +1208,7 @@ export class ComposePopupView extends AbstractViewPopup {
 						.waiting(false)
 						.uploading(true)
 						.complete(true)
-						.error(i18n('UPLOAD/ERROR_FILE_IS_TOO_BIG'));
+						.error(i18n('UPLOAD/ERROR_FILE_IS_TOO_BIG') + ` (< ${FileInfo.friendlySize(attachmentSizeLimit)})`);
 
 					return false;
 				}
@@ -1346,7 +1357,9 @@ export class ComposePopupView extends AbstractViewPopup {
 			if (reply || [ComposeType.Forward, ComposeType.Draft, ComposeType.EditAsNew].includes(type)) {
 				// item instanceof AttachmentModel
 				message.attachments.forEach(item => {
-					if (!reply || item.isLinked()) {
+					if ((!reply || item.isLinked())
+					 && !/application\/(pkcs7|pgp)-signature/.test(item.mimeType)
+					) {
 						const attachment = new ComposeAttachmentModel(
 							item.download,
 							item.fileName,
@@ -1471,6 +1484,68 @@ export class ComposePopupView extends AbstractViewPopup {
 			&& options.push(['S/MIME']);
 		console.dir({signOptions: options});
 		this.signOptions(options);
+		this.keepCryptoChoice();
+	}
+
+	/**
+	 * Drop a chosen method that is no longer on offer.
+	 *
+	 * Both lists are rebuilt whenever the identity changes, and the encryption
+	 * one on every recipient edit, so a choice made a moment ago can name a
+	 * method that no longer applies. Letting that reach the send would either
+	 * sign with something the user did not pick or fail for no visible reason.
+	 */
+	/**
+	 * The chosen method failed. Offer the next one instead of quietly using it:
+	 * someone who picked S/MIME on purpose should not find out later that the
+	 * message went out signed with PGP.
+	 */
+	askCryptoFallback(failed, next) {
+		return new Promise(resolve =>
+			showScreenPopup(AskPopupView, [
+				i18n('CRYPTO/ASK_FALLBACK', { FAILED: failed, NEXT: next }),
+				() => resolve(true),
+				() => resolve(false)
+			])
+		);
+	}
+
+	/**
+	 * Recipients with no public key anywhere, so the tooltip can name them
+	 * rather than saying encryption is unavailable and leaving the reader to
+	 * work out which address is the problem.
+	 */
+	recipientsWithoutKey() {
+		return this.allRecipients().filter(email =>
+			!OpenPGPUserStore.publicKeys().find(key => key.for(email))
+			&& !GnuPGUserStore.hasPublicKeyForEmails([email])
+			&& !SMimeUserStore.find(certificate => email == certificate.emailAddress && certificate.smimeencrypt)
+		);
+	}
+
+	// Guarded because the buttons are shown while unavailable now. The shared
+	// toggle binding cannot know that, so the click is handled here instead.
+	toggleSign() {
+		this.canSign() && this.doSign(!this.doSign());
+	}
+
+	toggleEncrypt() {
+		this.canEncrypt() && this.doEncrypt(!this.doEncrypt());
+	}
+
+	keepCryptoChoice() {
+		const sign = this.signMethods(), encrypt = this.encryptMethods();
+		sign.includes(this.signMethod()) || this.signMethod(sign[0] || '');
+		encrypt.includes(this.encryptMethod()) || this.encryptMethod(encrypt[0] || '');
+	}
+
+	/**
+	 * The chosen method first, the rest after it in their original order, which
+	 * is the order to fall back through if the chosen one fails.
+	 */
+	orderByChoice(options, chosen, name = option => option) {
+		const i = options.findIndex(option => name(option) === chosen);
+		return 0 < i ? [options[i], ...options.filter((_, n) => n !== i)] : options.slice();
 	}
 
 	async initEncrypt() {
@@ -1495,15 +1570,16 @@ export class ComposePopupView extends AbstractViewPopup {
 				&& options.push('S/MIME');
 
 			if (await MailvelopeUserStore.hasPublicKeyForEmails(recipients)) {
-				options.push('Mailvelope');
+				options.push(MAILVELOPE);
 			} else {
-				'mailvelope' === this.viewArea() && this.bodyArea();
+				MAILVELOPE === this.viewArea() && this.bodyArea();
 //				this.dropMailvelope();
 			}
 		}
 
 		console.dir({encryptOptions:options});
 		this.encryptOptions(options);
+		this.keepCryptoChoice();
 	}
 
 	async getMessageRequestParams(sSaveFolder, draft)
@@ -1564,8 +1640,11 @@ export class ComposePopupView extends AbstractViewPopup {
 				linkedData: []
 			},
 			recipients = draft ? [identity.email] : this.allRecipients(),
-			signOptions = !draft && this.doSign() && this.signOptions(),
-			encryptOptions = this.doEncrypt() && this.encryptOptions(),
+			// Both end up as a list either way. They used to collapse to false when
+			// the feature was off, or when saving a draft, which reads fine against
+			// .length but not against the list operations further down.
+			signOptions = (!draft && this.doSign() && this.signOptions()) || [],
+			encryptOptions = (this.doEncrypt() && this.encryptOptions()) || [],
 			isHtml = this.oEditor.isHtml();
 
 		if (isHtml) {
@@ -1592,7 +1671,7 @@ export class ComposePopupView extends AbstractViewPopup {
 			params.plain = Text;
 		}
 
-		if (this.mailvelope && 'mailvelope' === this.viewArea()) {
+		if (this.mailvelope && MAILVELOPE === this.viewArea()) {
 			params.encrypted = draft
 				? await this.mailvelope.createDraft()
 				: await this.mailvelope.encrypt(recipients);
@@ -1608,13 +1687,12 @@ export class ComposePopupView extends AbstractViewPopup {
 			let data = new MimePart;
 			data.headers['Content-Type'] = 'text/'+(isHtml?'html':'plain')+'; charset="utf-8"';
 			data.headers['Content-Transfer-Encoding'] = 'base64';
-			data.body = base64_encode(Text);
+			data.setBody(Text);
 			if (isHtml) {
 				const alternative = new MimePart, plain = new MimePart;
 				alternative.headers['Content-Type'] = 'multipart/alternative';
 				plain.headers['Content-Type'] = 'text/plain; charset="utf-8"';
-				plain.headers['Content-Transfer-Encoding'] = 'base64';
-				plain.body = base64_encode(params.plain);
+				plain.setBody(params.plain);
 				// First add plain
 				alternative.children.push(plain);
 				// Now add HTML
@@ -1622,62 +1700,75 @@ export class ComposePopupView extends AbstractViewPopup {
 				data = alternative;
 			}
 			let isSigned = false;
-			for (let i = 0; i < signOptions.length; ++i) {
-				if ('OpenPGP' == signOptions[i][0]) {
-					try {
-						// Doesn't sign attachments
-						let signed = new MimePart;
-						signed.headers['Content-Type'] =
-							'multipart/signed; micalg="pgp-sha256"; protocol="application/pgp-signature"';
-						signed.headers['Content-Transfer-Encoding'] = '7Bit';
-						signed.children.push(data);
-						let signature = new MimePart;
-						signature.headers['Content-Type'] = 'application/pgp-signature; name="signature.asc"';
-						signature.headers['Content-Transfer-Encoding'] = '7Bit';
-						signature.body = await OpenPGPUserStore.sign(data.toString(), signOptions[i][1], 1);
-						signed.children.push(signature);
-						isSigned = true;
-						params.html = params.plain = '';
-						params.signed = signed.toString();
-						params.boundary = signed.boundary;
-						data = signed;
-/*
-						Object.entries(PgpUserStore.getPublicKeyOfEmails([getEmail(this.from())]) || {})
-						.forEach(([k,v]) => params.publicKey = v);
-*/
-						break;
-					} catch (e) {
-						Passphrases.delete(signOptions[i][1])
-						console.error(e);
-					}
-				} else if ('GnuPG' == signOptions[i][0]) {
-					// TODO: sign in PHP fails
-					let pass = await GnuPGUserStore.sign(signOptions[i][1]);
-					if (null != pass) {
-//						params.signData = data.toString();
-						params.signFingerprint = signOptions[i][1].fingerprint;
-						params.signPassphrase = pass;
-//						params.attachPublicKey = false;
-						isSigned = true;
-						break;
-					}
-				} else if ('S/MIME' == signOptions[i][0]) {
-					// TODO: sign in PHP fails
-					params.sign = 'S/MIME';
-//					params.signCertificate = identity.smimeCertificate();
-//					params.signCertificateChain = identity.smimeCertificateChain();
-//					params.signPrivateKey = identity.smimeKey();
-//					params.attachCertificate = false;
-					if (identity.smimeKeyEncrypted()) {
-						const pass = await Passphrases.ask(identity,
-							i18n('SMIME/PRIVATE_KEY_OF', {EMAIL: identity.email}),
-							'CRYPTO/SIGN'
-						);
-						if (null != pass) {
-							params.signPassphrase = pass.password;
-							pass.remember && Passphrases.handle(identity, pass.password);
+			// The chosen method first, the rest behind it as fallbacks. Tried one
+			// at a time so a failure can be reported rather than papered over.
+			const signCandidates = this.orderByChoice(signOptions, this.signMethod(), option => option[0]);
+			for (let c = 0; c < signCandidates.length && !isSigned; ++c) {
+				if (c && !await this.askCryptoFallback(signCandidates[c-1][0], signCandidates[c][0])) {
+					break;
+				}
+				const opts = [signCandidates[c]];
+				for (let i = 0; i < opts.length; ++i) {
+					if ('OpenPGP' == opts[i][0]) {
+						try {
+							// Doesn't sign attachments
+							let signed = new MimePart;
+							signed.headers['Content-Type'] =
+								'multipart/signed; micalg="pgp-sha256"; protocol="application/pgp-signature"';
+							signed.headers['Content-Transfer-Encoding'] = '7Bit';
+							signed.children.push(data);
+							let signature = new MimePart;
+							signature.headers['Content-Type'] = 'application/pgp-signature; name="signature.asc"';
+							signature.setBody(await OpenPGPUserStore.sign(data.toString(), opts[i][1], 1));
+							signed.children.push(signature);
 							isSigned = true;
+							params.html = params.plain = '';
+							params.signed = signed.toString();
+							params.boundary = signed.boundary;
+							data = signed;
+/*
+							Object.entries(PgpUserStore.getPublicKeyOfEmails([getEmail(this.from())]) || {})
+							.forEach(([k,v]) => params.publicKey = v);
+*/
+							break;
+						} catch (e) {
+							Passphrases.delete(opts[i][1])
+							console.error(e);
 						}
+					} else if ('GnuPG' == opts[i][0]) {
+						// TODO: sign in PHP fails
+						let pass = await GnuPGUserStore.sign(opts[i][1]);
+						if (null != pass) {
+//							params.signData = data.toString();
+							params.signFingerprint = opts[i][1].fingerprint;
+							params.signPassphrase = pass;
+//							params.attachPublicKey = false;
+							isSigned = true;
+							break;
+						}
+					} else if ('S/MIME' == opts[i][0]) {
+						// TODO: sign in PHP fails
+						params.sign = 'S/MIME';
+//						params.signCertificate = identity.smimeCertificate();
+//						params.signCertificateChain = identity.smimeCertificateChain();
+//						params.signPrivateKey = identity.smimeKey();
+//						params.attachCertificate = false;
+						if (identity.smimeKeyEncrypted()) {
+							const pass = await Passphrases.ask(identity,
+								i18n('SMIME/PRIVATE_KEY_OF', {EMAIL: identity.email}),
+								'CRYPTO/SIGN'
+							);
+							if (null != pass) {
+								params.signPassphrase = pass.password;
+								pass.remember && Passphrases.handle(identity, pass.password);
+								isSigned = true;
+							}
+						}
+						// It never had one. Harmless while it was the last option and
+						// nothing could follow it, but this list is ordered by choice
+						// now, so without it a successful S/MIME signature would carry
+						// on and sign with PGP as well.
+						break;
 					}
 				}
 			}
@@ -1695,30 +1786,54 @@ export class ComposePopupView extends AbstractViewPopup {
 								.replace(/\s+/g, '') // Single base64 string, let the server do compliance formatting
 						})
 					);
-				for (let i = 0; i < encryptOptions.length; ++i) {
-					if ('OpenPGP' == encryptOptions[i]) {
-						// Doesn't encrypt attachments
-						params.encrypted = await OpenPGPUserStore.encrypt(data.toString(), recipients);
-						params.signed = '';
-						autocrypt();
+				let isEncrypted = false;
+				// Same rule as signing: the chosen method first, one at a time, and
+				// a failure is offered as a choice rather than taken silently.
+				// Mailvelope is not among them, it was handled before any of this.
+				const encCandidates = this.orderByChoice(
+					encryptOptions.filter(name => MAILVELOPE !== name), this.encryptMethod());
+				for (let c = 0; c < encCandidates.length && !isEncrypted; ++c) {
+					if (c && !await this.askCryptoFallback(encCandidates[c-1], encCandidates[c])) {
 						break;
 					}
-					if ('GnuPG' == encryptOptions[i]) {
-						// Does encrypt attachments
-						params.encryptFingerprints = JSON.stringify(GnuPGUserStore.getPublicKeyFingerprints(recipients));
-						autocrypt();
-						break;
+					const opts = [encCandidates[c]];
+					try {
+						for (let i = 0; i < opts.length; ++i) {
+							if ('OpenPGP' == opts[i]) {
+								// Doesn't encrypt attachments
+								params.encrypted = await OpenPGPUserStore.encrypt(data.toString(), recipients);
+								params.signed = '';
+								autocrypt();
+								isEncrypted = true;
+								break;
+							}
+							if ('GnuPG' == opts[i]) {
+								// Does encrypt attachments
+								params.encryptFingerprints = JSON.stringify(GnuPGUserStore.getPublicKeyFingerprints(recipients));
+								autocrypt();
+								isEncrypted = true;
+								break;
+							}
+							if ('S/MIME' == opts[i]) {
+								params.encryptCertificates = [identity.smimeCertificate()];
+								SMimeUserStore.forEach(certificate => {
+									certificate.emailAddress != identity.email
+									&& recipients.includes(certificate.emailAddress)
+									&& params.encryptCertificates.push(certificate.id)
+								});
+								isEncrypted = true;
+								break;
+							}
+							// We skip Mailvelope as it has its own window
+						}
+					} catch (e) {
+						// Kept so the next candidate can be offered. Without this the
+						// first failure aborted the send outright.
+						console.error(e);
 					}
-					if ('S/MIME' == encryptOptions[i]) {
-						params.encryptCertificates = [identity.smimeCertificate()];
-						SMimeUserStore.forEach(certificate => {
-							certificate.emailAddress != identity.email
-							&& recipients.includes(certificate.emailAddress)
-							&& params.encryptCertificates.push(certificate.id)
-						});
-						break;
-					}
-					// We skip Mailvelope as it has its own window
+				}
+				if (encCandidates.length && !isEncrypted) {
+					throw 'Encryption failed';
 				}
 			}
 		}

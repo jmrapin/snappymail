@@ -492,9 +492,6 @@ trait Messages
 		try {
 			$oHTTP = \SnappyMail\HTTP\Request::factory();
 			$oHTTP->timeout = 20;
-			// the address is written by whoever sent the message
-			$oHTTP->block_private_ips = true;
-			$oHTTP->verify_peer = true;
 			$oResponse = $oHTTP->doRequest('POST', $sUrl, 'List-Unsubscribe=One-Click',
 				array('Content-Type: application/x-www-form-urlencoded'));
 			$iStatus = $oResponse ? (int) $oResponse->status : 0;
@@ -911,7 +908,7 @@ trait Messages
 		}
 		catch (\MailSo\Net\Exceptions\ConnectionException $oException)
 		{
-			if ($oSmtpClient && $oSmtpClient->Settings->viewErrors) {
+			if ($oSmtpClient && isset($oSmtpClient->Settings) && $oSmtpClient->Settings->viewErrors) {
 				throw new ClientException(Notifications::ClientViewError, $oException);
 			}
 			throw new ClientException(Notifications::ConnectionError, $oException);
@@ -922,7 +919,7 @@ trait Messages
 		}
 		catch (\Throwable $oException)
 		{
-			if ($oSmtpClient && $oSmtpClient->Settings->viewErrors) {
+			if ($oSmtpClient && isset($oSmtpClient->Settings) && $oSmtpClient->Settings->viewErrors) {
 				throw new ClientException(Notifications::ClientViewError, $oException);
 			}
 			throw $oException;
@@ -1181,20 +1178,17 @@ trait Messages
 		$aAttachments = $this->GetActionParam('attachments', null);
 		if (\is_array($aAttachments)) {
 			foreach ($aAttachments as $sTempName => $aData) {
-				$sFileName = (string) $aData['name'];
-				$bIsInline = (bool) $aData['inline'];
-				$sCID = (string) $aData['cId'];
-				$sContentLocation = (string) $aData['location'];
-				$sMimeType = (string) $aData['type'];
-
 				$rResource = $this->FilesProvider()->GetFile($oAccount, $sTempName);
 				if (\is_resource($rResource)) {
-					$iFileSize = $this->FilesProvider()->FileSize($oAccount, $sTempName);
-
 					$oMessage->Attachments()->append(
-						new \MailSo\Mime\Attachment($rResource, $sFileName, $iFileSize, $bIsInline,
-							\in_array(\trim(\trim($sCID), '<>'), $aFoundCids),
-							$sCID, array(), $sContentLocation, $sMimeType
+						new \MailSo\Mime\Attachment(
+							rResource: $rResource,
+							sFileName: (string) $aData['name'],
+							bIsInline: (bool) $aData['inline'],
+							bIsLinked: \in_array(\trim(\trim((string) $aData['cId']), '<>'), $aFoundCids),
+							sContentID: (string) $aData['cId'],
+							sContentLocation: (string) $aData['location'],
+							sContentType: (string) $aData['type']
 						)
 					);
 				}
@@ -1206,15 +1200,9 @@ trait Messages
 		if ($sPublicKey) {
 			$oMessage->Attachments()->append(
 				new \MailSo\Mime\Attachment(
-					\fopen("data://text/plain,{$sPublicKey}", 'r'),
-					'OpenPGP_'.\md5($sPublicKey).'.asc',
-					\strlen($sPublicKey),
-					false,
-					false,
-					'',
-					array(),
-					'',
-					'application/pgp-keys'
+					rResource: \fopen("data://text/plain,{$sPublicKey}", 'r'),
+					sFileName: 'OpenPGP_'.\md5($sPublicKey).'.asc',
+					sContentType: 'application/pgp-keys'
 				)
 			);
 		}
@@ -1226,8 +1214,7 @@ trait Messages
 				!empty($aMatch[1]) && !empty($aMatch[2]))
 			{
 				$sRaw = \MailSo\Base\Utils::Base64Decode($aMatch[2]);
-				$iFileSize = \strlen($sRaw);
-				if (0 < $iFileSize) {
+				if (0 < \strlen($sRaw)) {
 					$sFileName = \preg_replace('/[^a-z0-9]+/i', '.', $aMatch[1]);
 					$rResource = \MailSo\Base\ResourceRegistry::CreateMemoryResourceFromString($sRaw);
 
@@ -1236,7 +1223,13 @@ trait Messages
 					unset($aMatch);
 
 					$oMessage->Attachments()->append(
-						new \MailSo\Mime\Attachment($rResource, $sFileName, $iFileSize, true, true, $sCID)
+						new \MailSo\Mime\Attachment(
+							rResource: $rResource,
+							sFileName: $sFileName,
+							bIsInline: true,
+							bIsLinked: true,
+							sContentID: $sCID
+						)
 					);
 				}
 			}
@@ -1254,15 +1247,9 @@ trait Messages
 				$sPublicKey = $GPG->export($sFingerprint);
 				$oMessage->Attachments()->append(
 					new \MailSo\Mime\Attachment(
-						\fopen("data://text/plain,{$sPublicKey}", 'r'),
-						"OpenPGP_0x{$sFingerprint}.asc",
-						\strlen($sPublicKey),
-						false,
-						false,
-						'',
-						array(),
-						'',
-						'application/pgp-keys'
+						rResource: \fopen("data://text/plain,{$sPublicKey}", 'r'),
+						sFileName: "OpenPGP_0x{$sFingerprint}.asc",
+						sContentType: 'application/pgp-keys'
 					)
 				);
 			}
@@ -1325,15 +1312,9 @@ trait Messages
 			if ($sCertificate && $this->GetActionParam('attachCertificate', false)) {
 				$oMessage->Attachments()->append(
 					new \MailSo\Mime\Attachment(
-						\fopen("data://text/plain,{$sCertificate}", 'r'),
-						'certificate.pem',
-						\strlen($sCertificate),
-						false,
-						false,
-						'',
-						array(),
-						'',
-						'application/pem-certificate-chain'
+						rResource: \fopen("data://text/plain,{$sCertificate}", 'r'),
+						sFileName: 'certificate.pem',
+						sContentType: 'application/pem-certificate-chain'
 					)
 				);
 			}
