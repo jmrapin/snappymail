@@ -1,6 +1,7 @@
 /**
  * Nextcloud Modern View: the Tags section of the folder panel. A click shows the messages with that
- * tag in the open folder (core's search "keyword=…"), a second click shows all again. The same tags
+ * tag in the open folder (core's search "keyword=…"), a second click shows all again. Quick
+ * filters (js/quick-filters.js) stay on. The same tags
  * as in the Tags menu, so "Show in menu" in Settings → Tags counts here too.
  */
 (rl => {
@@ -9,7 +10,7 @@
 	}
 
 	const
-		search = () => rl.app.messageList.listSearch(),
+		search = () => NcModernView.quickFilters.active().text,
 		findSelected = list => {
 			for (const folder of list || []) {
 				const found = folder.selected() ? folder : findSelected(folder.subFolders?.());
@@ -30,8 +31,9 @@
 			title: NcModernView.t(active ? 'SIDE_TAG_ALL' : 'SIDE_TAG_FILTER',
 				{ TAG: tag.label, FOLDER: folder.localName() }),
 			filter: NcModernView.safe('tag filter', () => {
+				const quick = NcModernView.quickFilters, next = quick.join(active ? '' : query, quick.active().filters);
 				// the address core's mailBox() makes; its router does the rest
-				window.hasher.setHash('#/mailbox/' + folder.fullNameHash + (active ? '' : '/' + encodeURI(query)));
+				window.hasher.setHash('#/mailbox/' + folder.fullNameHash + (next ? '/' + encodeURI(next) : ''));
 				return false;
 			}, false)
 		};

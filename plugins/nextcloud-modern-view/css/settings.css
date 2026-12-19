@@ -1,0 +1,272 @@
+/*
+ * Nextcloud Modern View: the settings pages in the look of the mailbox (js/settings-look.js marks
+ * titles, cards and icons). Same measures as Settings → Filters and Tags (filters.css).
+ */
+
+/* ── menu: as the folder panel (sidebar.css) ────────────────────────── */
+#rl-app #V-SettingsMenu > .b-toolbar {
+	display: flex;
+	align-items: center;
+	height: auto;
+	margin: 0;
+	padding: 10px 10px 6px !important;
+}
+#rl-app #V-SettingsMenu > .b-toolbar .btn:not(.toggleLeft) {
+	flex: 1;
+	justify-content: center;
+	margin: 0;
+}
+#rl-app #V-SettingsMenu nav {
+	padding: 0 8px 12px;
+}
+#rl-app #V-SettingsMenu nav a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	height: 36px;
+	min-height: 36px;
+	margin: 0 0 1px;
+	padding: 0 12px;
+	border-radius: var(--border-radius-element, 8px);
+	font-size: 14px;
+	line-height: 36px !important;
+}
+#rl-app #V-SettingsMenu nav a .mi {
+	width: 18px;
+	height: 18px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app #V-SettingsMenu nav a span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#rl-app #V-SettingsMenu nav a.selected {
+	background: var(--color-primary-element-light, #e5eff5);
+	color: var(--color-primary-element-light-text, #00293f);
+	font-weight: 600;
+}
+#rl-app #V-SettingsMenu nav a.selected .mi {
+	color: inherit;
+}
+
+/* ── title and cards ────────────────────────────────────────────────── */
+#rl-app #V-SettingsPane > [id^="V-Settings-"] {
+	max-width: 720px;
+	font-size: 14px;
+}
+#rl-app #V-SettingsPane .mv-set-title {
+	margin: 0 0 14px;
+	border: 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+#rl-app .mv-set-card {
+	margin: 0 0 16px;
+	padding: 14px 20px;
+	border: 1px solid var(--color-border, #ededed);
+	border-radius: var(--border-radius-large, 10px);
+	background: var(--color-main-background, #fff);
+}
+#rl-app .mv-set-card > .legend {
+	margin: 0 0 8px;
+	border: 0;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+/* ── rows: label on the left, field on the right ────────────────────── */
+#rl-app #V-SettingsPane .form-horizontal .control-group {
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	margin: 0;
+	padding: 5px 0;
+}
+#rl-app #V-SettingsPane .form-horizontal .control-group > label {
+	flex: 0 0 220px;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	float: none;
+	text-align: start;
+	line-height: 1.4;
+}
+#rl-app #V-SettingsPane .form-horizontal .control-group > label:empty {
+	display: none;
+}
+#rl-app #V-SettingsPane .form-horizontal .control-group > :not(label, select) {
+	min-width: 0;
+	margin: 0;
+}
+#rl-app #V-SettingsPane .mv-set-card :is(select, .select, input:not([type="checkbox"])) {
+	box-sizing: border-box;
+	height: 34px;
+	min-height: 34px;
+	max-width: 100%;
+	margin: 0;
+	font-size: 14px;
+}
+#rl-app #V-SettingsPane .mv-set-card select {
+	width: auto;
+	min-width: 200px;
+}
+#rl-app #V-SettingsPane .mv-set-card .select {
+	display: inline-block;
+	min-width: 200px;
+	line-height: 24px;
+}
+#rl-app #V-SettingsPane .mv-set-card :is(input[type="text"], input[type="password"]) {
+	flex: 1 1 260px;
+	width: auto;
+	max-width: 420px;
+}
+#rl-app #V-SettingsPane .mv-set-card input[type="number"] {
+	width: 80px;
+}
+#rl-app #V-SettingsPane .mv-set-card textarea {
+	box-sizing: border-box;
+	width: 420px;
+	max-width: 100%;
+	min-height: 80px;
+	margin: 0;
+}
+#rl-app #V-SettingsPane .mv-set-card .e-checkbox.material-design {
+	height: auto;
+	min-height: 34px;
+	margin: 0 0 0 -10px;
+	padding: 4px 10px;
+	border-radius: var(--border-radius-element, 8px);
+}
+#rl-app #V-SettingsPane .mv-set-card .e-checkbox.material-design:hover,
+#rl-app #V-SettingsPane .mv-set-card .e-checkbox.material-design:focus-within {
+	background: var(--color-background-hover, #f5f5f5);
+}
+#rl-app #V-SettingsPane .mv-set-card .e-checkbox > div {
+	top: 0;
+	flex: none;
+	height: 18px;
+}
+#rl-app #V-SettingsPane .mv-set-card em {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	font-style: normal;
+}
+
+/* ── buttons: as the plugin's .mv-sbtn ──────────────────────────────── */
+#rl-app #V-SettingsMenu > .b-toolbar .btn:not(.toggleLeft),
+#rl-app #V-SettingsPane .mv-set-card .btn:not(.button-confirm-delete) {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	height: 34px;
+	min-height: 34px;
+	margin: 4px 0;
+	padding: 0 14px;
+	border: 1px solid var(--color-border-dark, #dbdbdb) !important;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background, #fff);
+	color: var(--color-main-text, #222);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1;
+	text-shadow: none;
+	box-shadow: none;
+}
+#rl-app #V-SettingsMenu > .b-toolbar .btn:not(.toggleLeft):hover,
+#rl-app #V-SettingsPane .mv-set-card .btn:not(.button-confirm-delete):hover {
+	background: var(--color-background-hover, #f5f5f5);
+}
+/* knockout's visible binding */
+#rl-app #V-SettingsPane .mv-set-card .btn.btn[style*="display: none"] {
+	display: none;
+}
+#rl-app #V-SettingsPane .mi {
+	width: 18px;
+	height: 18px;
+}
+#rl-app .mv-set-icon::before {
+	content: "";
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	background: currentColor;
+	-webkit-mask: var(--mi) center / contain no-repeat;
+	mask: var(--mi) center / contain no-repeat;
+}
+
+/* ── lists: accounts, identities, folders, keys ─────────────────────── */
+#rl-app #V-SettingsPane .mv-set-card table {
+	width: 100%;
+	margin: 8px 0 0;
+	border-collapse: collapse;
+}
+#rl-app #V-SettingsPane .mv-set-card table :is(td, th) {
+	padding: 4px 6px;
+	border: 0;
+	border-top: 1px solid var(--color-border, #ededed);
+	background: transparent;
+	line-height: 30px;
+	vertical-align: middle;
+}
+#rl-app #V-SettingsPane .mv-set-card table th {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	text-align: start;
+}
+#rl-app #V-SettingsPane .mv-set-card table tr:hover > td {
+	background: var(--color-background-hover, #f5f5f5);
+}
+#rl-app #V-SettingsPane .mv-set-ic {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	vertical-align: middle;
+}
+#rl-app #V-SettingsPane td .mv-set-ic:is(.delete, .delete-key, .e-action) {
+	display: inline-grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--border-radius-element, 8px);
+	opacity: 1;
+	cursor: pointer;
+}
+#rl-app #V-SettingsPane td .mv-set-ic[style*="display: none"] {
+	display: none !important;
+}
+#rl-app #V-SettingsPane td .mv-set-ic:is(.delete, .delete-key, .e-action):hover {
+	background: var(--color-background-dark, #ededed);
+	color: var(--color-main-text, #222);
+}
+#rl-app #V-SettingsPane td :is(.unsubscribed-folder, .unchecked-folder) {
+	opacity: .35;
+}
+#rl-app #V-SettingsPane details > summary {
+	margin: 0;
+	border: 0;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	line-height: 1.8;
+	cursor: pointer;
+}
+
+/* ── Themes: pictures in rounded frames (nothing is moved on this page) ─ */
+#rl-app #V-Settings-Themes figure {
+	margin: 0 8px 8px 0;
+	border-width: 1px;
+	border-color: var(--color-border, #ededed);
+}
+
+@media screen and (max-width: 799px) {
+	#rl-app #V-SettingsPane {
+		padding: 12px;
+	}
+	#rl-app .mv-set-card {
+		padding: 12px 14px;
+	}
+	#rl-app #V-SettingsPane .form-horizontal .control-group > label {
+		flex-basis: 100%;
+	}
+}

@@ -1,0 +1,28 @@
+/*
+ * Nextcloud Modern View: the filter button next to the search box and the line over the list
+ * (js/filter-menu.js). The button's size and place come from .mv-search-sort (onebar.css).
+ */
+#rl-app .second-toolbar .mv-qf .mv-btn.mv-on {
+	background: var(--color-primary-element-light, #e5eff4);
+	color: var(--color-element-info, #0077c7);
+}
+#rl-app .messageList .listSearchDesc {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 12px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--color-border, #ededed);
+	font-size: 13px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	overflow-wrap: anywhere;
+}
+/* knockout's visible binding */
+#rl-app .messageList .listSearchDesc[style*="none"] {
+	display: none;
+}
+#rl-app .listSearchDesc a {
+	color: var(--color-main-text, #222);
+	font-weight: 600;
+	text-decoration: underline;
+}

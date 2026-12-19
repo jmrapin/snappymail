@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/favorites.php';
+require_once __DIR__ . '/quick-filter.php';
 require_once __DIR__ . '/undo-move.php';
 require_once __DIR__ . '/undo-send.php';
 require_once __DIR__ . '/tag-manage.php';
@@ -22,6 +23,7 @@ require_once __DIR__ . '/tag-manage.php';
 class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	use NcmvFavorites;
+	use NcmvQuickFilter;
 	use NcmvUndoMove;
 	use NcmvUndoSend;
 	use NcmvTagManage;
@@ -30,16 +32,16 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.12.1',
+		VERSION  = '0.13.0',
 		RELEASE  = '2026-12-20',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
 		LICENSE  = 'MIT',
-		DESCRIPTION = 'Outlook-like mail view: one action bar with coloured icons, reply buttons in the message header, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, folder panel with favourites, tags and a folder menu, select all in a folder, coloured tag labels with their own settings page, tags on several messages, undo after moving, deleting or sending, unsubscribe link';
+		DESCRIPTION = 'Outlook-like mail view: one action bar with coloured icons, reply buttons in the message header, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, folder panel with favourites, tags and a folder menu, select all in a folder, coloured tag labels with their own settings page, tags on several messages, undo after moving, deleting or sending, attachment reminder, quick filters, settings pages in the same style, unsubscribe link';
 
 	const
-		CSS = ['symbols', 'sidebar', 'folders', 'folder-menu', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'header-actions', 'flag', 'tags', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'icon-colors', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'toast', 'filters', 'tag-settings', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
-		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'toast', 'undo', 'undo-send', 'tag-prefs', 'tags', 'tag-labels', 'tag-settings', 'sidebar', 'favorites', 'sidebar-tags', 'folder-menu', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
+		CSS = ['symbols', 'sidebar', 'folders', 'folder-menu', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'header-actions', 'flag', 'tags', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'icon-colors', 'narrow', 'list-width', 'fullscreen', 'select-all', 'filter-menu', 'delete-ask', 'toast', 'filters', 'tag-settings', 'settings', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
+		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'quick-filters', 'filter-menu', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'ask', 'toast', 'undo', 'undo-send', 'tag-prefs', 'tags', 'tag-labels', 'tag-settings', 'settings-look', 'sidebar', 'favorites', 'sidebar-tags', 'folder-menu', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'attach-reminder', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
 
 	public function Init() : void
 	{
@@ -69,6 +71,9 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addJsonHook('NcmvTagSettings', 'DoTagSettings');
 		// "Select all in this folder" (js/select-all.js)
 		$this->addJsonHook('NcmvFolderUids', 'DoFolderUids');
+		// Quick filters with a text search (js/quick-filters.js, quick-filter.php)
+		$this->addHook('filter.action-params', 'FilterActionParams');
+		$this->addHook('imap.after-login', 'AfterImapLogin');
 		// "Moved to Trash · Undo" (js/undo.js, undo-move.php)
 		$this->addHook('json.before-MessageMove', 'BeforeMessageMove');
 		$this->addHook('json.after-MessageMove', 'AfterMessageMove');
