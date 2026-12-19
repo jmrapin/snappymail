@@ -48,8 +48,11 @@
 	font-weight: 600;
 	line-height: 1.35;
 }
-/* long subjects: at most 2 lines, full text in the tooltip */
-#rl-app .mv-header .mv-subject {
+/* long subjects: at most 2 lines ending in "…", full text in the tooltip. The theme fixes the height
+   to one line (same selector without .mv-subject), which would cut off line 2 and its "…" */
+#rl-app .messageView .messageItemHeader .subject.mv-subject {
+	height: auto;
+	line-height: inherit;
 	flex: 1 1 auto;
 	min-width: 0;
 	overflow: hidden;
