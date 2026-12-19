@@ -1,0 +1,42 @@
+<!--
+	Nextcloud Modern View: Settings → Tags (js/tag-settings.js, css/tag-settings.css).
+	The cards and the switch are those of Settings → Filters (css/filters.css).
+-->
+<div class="mv-flt mv-tagset">
+	<div class="mv-flt-head">
+		<h2 data-bind="text: mvT('MODERN_VIEW/TAGS')"></h2>
+		<i class="icon-spinner" data-bind="visible: loading"></i>
+	</div>
+	<p class="mv-flt-intro" data-bind="text: mvT('MODERN_VIEW/TAGS_INTRO')"></p>
+	<div class="mv-tagset-status" role="status" data-bind="visible: status, text: status"></div>
+	<div class="mv-tagset-status" data-bind="visible: partial, text: mvT('MODERN_VIEW/TAGS_PARTIAL')"></div>
+
+	<div class="mv-flt-list" data-bind="css: { 'mv-busy': busy }, foreach: visibleRows">
+		<div class="mv-flt-card" data-bind="css: { 'mv-off': !$root.inMenu($data) }">
+			<a href="#" class="mv-tagset-dot" data-bind="click: $root.togglePicker, css: $root.color($data), attr: { title: $root.mvT('MODERN_VIEW/TAG_COLOR') }"></a>
+			<div class="mv-flt-main">
+				<div class="mv-tagset-view" data-bind="hidden: editing">
+					<span class="mv-tag" data-bind="text: $root.label($data), css: $root.color($data)"></span>
+					<span class="mv-flt-sub" data-bind="text: $root.countText($data)"></span>
+				</div>
+				<!-- ko if: editing -->
+				<form class="mv-tagset-name" data-bind="submit: $root.saveEdit">
+					<input type="text" maxlength="50" autocomplete="off" data-bind="textInput: draft, event: { keydown: $root.editKey }">
+					<button type="submit" class="mv-sbtn mv-sbtn-primary" data-bind="text: $root.mvT('GLOBAL/SAVE')"></button>
+					<button type="button" class="mv-sbtn" data-bind="click: $root.cancelEdit, text: $root.mvT('GLOBAL/CANCEL')"></button>
+				</form>
+				<!-- /ko -->
+				<!-- ko if: picking -->
+				<div class="mv-tagset-colors" data-bind="foreach: $root.swatches($data)">
+					<a href="#" data-bind="click: pick, css: css, attr: { title: title, 'aria-label': title }"></a>
+				</div>
+				<!-- /ko -->
+			</div>
+			<a href="#" class="mv-tagset-menu" data-bind="click: $root.toggleMenu, attr: { title: $root.mvT('MODERN_VIEW/TAG_IN_MENU') }"><span data-bind="text: $root.mvT('MODERN_VIEW/TAG_IN_MENU')"></span><span class="mv-switch" data-bind="css: { on: $root.inMenu($data) }"></span></a>
+			<a href="#" class="mv-btn" data-bind="click: $root.edit, css: { 'mv-none': builtIn }, attr: { title: $root.mvT('MODERN_VIEW/TAG_RENAME') }"><i class="mi mi-edit"></i></a>
+			<a href="#" class="mv-btn mv-danger" data-bind="click: $root.askDelete, css: { 'mv-none': builtIn }, attr: { title: $root.mvT('GLOBAL/DELETE') }"><i class="mi mi-delete"></i></a>
+		</div>
+	</div>
+
+	<a href="#" class="mv-tagset-more" data-bind="visible: leftOvers, click: toggleAll, text: leftOversText"></a>
+</div>

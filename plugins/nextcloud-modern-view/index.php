@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/undo-move.php';
+require_once __DIR__ . '/tag-manage.php';
 
 /**
  * Modern message view for SnappyMail in Nextcloud (fork-only plugin).
@@ -19,21 +20,22 @@ require_once __DIR__ . '/undo-move.php';
 class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
 	use NcmvUndoMove;
+	use NcmvTagManage;
 
 	const
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.8.0',
+		VERSION  = '0.9.0',
 		RELEASE  = '2026-12-19',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
 		LICENSE  = 'MIT',
-		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, select all in a folder, coloured tag labels, tags on several messages, undo after moving or deleting, unsubscribe link';
+		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, select all in a folder, coloured tag labels with their own settings page, tags on several messages, undo after moving or deleting, unsubscribe link';
 
 	const
-		CSS = ['symbols', 'folders', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'flag', 'tags', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'undo', 'filters', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
-		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'undo', 'tags', 'tag-labels', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
+		CSS = ['symbols', 'folders', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'flag', 'tags', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'undo', 'filters', 'tag-settings', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
+		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'undo', 'tag-prefs', 'tags', 'tag-labels', 'tag-settings', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
 
 	public function Init() : void
 	{
@@ -52,6 +54,11 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addTemplate('templates/SettingsFilters.html');
 		$this->addTemplate('templates/PopupsSieveScript.html');
 		$this->addTemplate('templates/PopupsFilter.html');
+		// Settings → Tags (js/tag-settings.js, tag-manage.php)
+		$this->addTemplate('templates/SettingsMvTags.html');
+		$this->addJsonHook('NcmvTags', 'DoTags');
+		$this->addJsonHook('NcmvTagChange', 'DoTagChange');
+		$this->addJsonHook('NcmvTagSettings', 'DoTagSettings');
 		// "Select all in this folder" (js/select-all.js)
 		$this->addJsonHook('NcmvFolderUids', 'DoFolderUids');
 		// "Moved to Trash · Undo" (js/undo.js, undo-move.php)

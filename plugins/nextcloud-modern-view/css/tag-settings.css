@@ -1,0 +1,105 @@
+/*
+ * Nextcloud Modern View: Settings → Tags (templates/SettingsMvTags.html, js/tag-settings.js).
+ * Cards, switch and headings come from filters.css, the labels and colours from tags.css.
+ */
+#rl-app .mv-tagset .mv-flt-card {
+	padding-top: 6px;
+	padding-bottom: 6px;
+}
+#rl-app .mv-tagset .mv-flt-card.mv-off .mv-tagset-view {
+	opacity: .55;
+}
+#rl-app .mv-tagset .mv-busy {
+	opacity: .5;
+	pointer-events: none;
+}
+#rl-app .mv-tagset-status {
+	margin: 0 0 12px;
+	padding: 8px 12px;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-primary-element-light, #e5eff4);
+	color: var(--color-main-text, #222);
+	font-size: 14px;
+}
+#rl-app .mv-tagset-view {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+#rl-app .mv-tagset-view .mv-tag {
+	flex: 0 1 auto;
+	border-radius: 12px;
+	font-size: 14px;
+	line-height: 24px;
+}
+#rl-app .mv-tagset-view .mv-flt-sub {
+	flex: none;
+	margin: 0;
+}
+
+/* the colour button and its palette */
+#rl-app .mv-tagset-dot,
+#rl-app .mv-tagset-colors a {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	box-sizing: border-box;
+	border: 2px solid transparent;
+	border-radius: 50%;
+	background: var(--mv-tag);
+}
+#rl-app .mv-tagset-dot:hover,
+#rl-app .mv-tagset-dot:focus-visible,
+#rl-app .mv-tagset-colors a:hover,
+#rl-app .mv-tagset-colors a:focus-visible,
+#rl-app .mv-tagset-colors a.mv-on {
+	box-shadow: 0 0 0 2px var(--color-main-background, #fff), 0 0 0 4px var(--mv-tag);
+	outline: none;
+}
+#rl-app .mv-tagset-colors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	padding: 10px 4px 8px;
+}
+
+/* built-in tags have no rename and delete; the space stays so the switches line up */
+#rl-app .mv-tagset .mv-btn.mv-none {
+	visibility: hidden;
+}
+
+#rl-app .mv-tagset-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+#rl-app .mv-tagset-name input {
+	flex: 1 1 140px;
+	min-width: 0;
+	max-width: 260px;
+	height: 32px;
+	margin: 0;
+	box-sizing: border-box;
+}
+#rl-app .mv-tagset-menu {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	text-decoration: none;
+}
+#rl-app .mv-tagset-more {
+	display: inline-block;
+	margin-top: 12px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	text-decoration: underline;
+}
+@media screen and (max-width: 799px) {
+	#rl-app .mv-tagset-menu > span:first-child { display: none; }
+}

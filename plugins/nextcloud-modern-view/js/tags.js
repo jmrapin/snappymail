@@ -45,17 +45,18 @@
 	};
 
 	NcModernView.tags = {
-		// core's options of the open message, with the icon the menu shows
+		// the open message's options (js/header.js, mvTagOptions), with the icon the menu shows
 		single: options => options.map(tag => ({
 			...tag,
-			icon: tag.checked ? ICON.all : ICON.none,
-			color: NcModernView.tagColor(tag.value)
+			icon: tag.checked ? ICON.all : ICON.none
 		})),
 
-		ticked: messages => (messages[0]?.tagOptions() || []).map(tag => {
+		ticked: messages => NcModernView.menuTags(messages[0]?.tagOptions() || [],
+			tag => 'none' !== state(messages, tag.value.toLowerCase())
+		).map(tag => {
 			const has = state(messages, tag.value.toLowerCase());
 			return {
-				color: NcModernView.tagColor(tag.value),
+				color: tag.color,
 				value: tag.value,
 				label: tag.label,
 				icon: ICON[has],
@@ -81,6 +82,8 @@
 					return;
 				}
 			}
+			NcModernView.tagPrefs.isHidden(keyword) && NcModernView.tagPrefs.change(p =>
+				p.hidden = p.hidden.filter(flag => flag !== keyword.toLowerCase()));
 			setTag(messages, keyword, true);
 		}
 	};

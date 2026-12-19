@@ -22,7 +22,7 @@
 		// FolderUserStore.currentFolder().optionalTags() without a null check, which can throw while
 		// switching folders; a throw there surfaced as "Request failed" on the message list.
 		view.mvTagOptions = NcModernView.computed('mvTagOptions', () =>
-			view.tagsAllowed() ? (view.message()?.tagOptions() || []) : [], []);
+			view.tagsAllowed() ? NcModernView.menuTags(view.message()?.tagOptions() || [], tag => tag.checked) : [], []);
 	});
 
 })(window.rl);

@@ -1,9 +1,8 @@
 /**
  * Nextcloud Modern View: tags as small coloured labels, like Outlook's categories: in the message
  * list, under the subject of the open message (with a × to remove it) and as a dot in the Tags menu.
+ * Colours and names: js/tag-prefs.js.
  *
- * Core knows colours for five tags only. Any other tag gets one from its name, so it keeps the
- * same colour everywhere and for everyone (with more tags than colours, some share one).
  * Core's MailMessageList template is NOT replaced, only patched here while it is still unbound.
  */
 (rl => {
@@ -11,24 +10,8 @@
 		return;
 	}
 
-	const
-		// colour classes of css/tags.css
-		KNOWN = {
-			$important: 'red', $label1: 'red', $label2: 'orange', $label3: 'green',
-			$todo: 'blue', $label4: 'blue', $label5: 'purple'
-		},
-		OTHERS = ['teal', 'pink', 'brown', 'indigo', 'olive', 'cyan', 'grey', 'magenta'],
-		// a list row is narrow: this many labels, then "+2"
-		ROW_MAX = 1;
-
-	NcModernView.tagColor = keyword => {
-		const flag = keyword.toLowerCase();
-		let hash = 0;
-		for (const c of flag) {
-			hash = (hash * 31 + c.codePointAt(0)) >>> 0;
-		}
-		return 'mv-tag-' + (KNOWN[flag] || OTHERS[hash % OTHERS.length]);
-	};
+	// a list row is narrow: this many labels, then "+2"
+	const ROW_MAX = 1;
 
 	// The folder's optionalTags leave out keywords with a meaning of their own ($junk, $forwarded, …)
 	const labels = msg => {
@@ -38,7 +21,7 @@
 				.filter(tag => flags.includes(tag.toLowerCase()))
 				.map(tag => ({
 					value: tag,
-					label: rl.i18n('MESSAGE_TAGS/' + tag.toLowerCase(), 0, tag),
+					label: NcModernView.tagLabel(tag),
 					color: NcModernView.tagColor(tag)
 				}))
 			: [];
