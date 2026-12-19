@@ -5,7 +5,7 @@
  * core's MessageMove request. The plugin's server side (undo-move.php) adds where the messages went
  * to its answer as "mvUndo"; without it (nothing moved, or not sure which messages) there is no
  * message. Permanent deletes and copies use other requests, so they never offer it.
- * Ctrl+Z does the same as the button while the message is on screen. Styles: css/undo.css.
+ * Ctrl+Z does the same as the button while the message is on screen. The message itself: js/toast.js.
  */
 (rl => {
 	if (!rl) {
@@ -21,42 +21,11 @@
 			return folder ? (folder.localName?.() || folder.name()) : fullName;
 		};
 
-	let toast, pending, timer, lifetime = 0;
+	const toast = NcModernView.toast();
 
-	const hide = () => {
-		clearTimeout(timer);
-		pending = null;
-		toast && (toast.hidden = true);
-	};
-	const startTimer = () => {
-		clearTimeout(timer);
-		timer = setTimeout(hide, lifetime);
-	};
-
-	const build = () => {
-		toast = Element.fromHTML('<div class="mv-undo" role="status" hidden><span></span>'
-			+ '<button type="button" class="mv-undo-btn" data-mv-key="mod+Z"></button>'
-			+ '<button type="button" class="mv-undo-x"><i class="mi mi-close"></i></button></div>');
-		const [, button, close] = toast.children;
-		button.textContent = button.title = t('UNDO');
-		close.title = rl.i18n('GLOBAL/CLOSE');
-		button.addEventListener('click', undo);
-		close.addEventListener('click', hide);
-		// it doesn't disappear under the pointer
-		toast.addEventListener('mouseenter', () => clearTimeout(timer));
-		toast.addEventListener('mouseleave', () => toast.hidden || startTimer());
-		(document.getElementById('rl-app') || document.body).append(toast);
-	};
-
-	const show = (text, ms, info) => {
-		toast || build();
-		pending = info || null;
-		lifetime = ms;
-		toast.children[0].textContent = text;
-		toast.children[1].hidden = !info;
-		toast.hidden = false;
-		startTimer();
-	};
+	const show = (text, ms, info) => toast.show(text, ms, info && {
+		label: t('UNDO'), key: 'mod+Z', run: () => undo(info)
+	});
 
 	// the folder counts core changed for the move, the other way round; the open list is reloaded
 	const refresh = (info, moved) => {
@@ -81,11 +50,7 @@
 		refresh(info, moved);
 	};
 
-	const undo = NcModernView.safe('undo', () => {
-		const info = pending;
-		if (!info) {
-			return;
-		}
+	const undo = NcModernView.safe('undo', info => {
 		show(t('UNDO_BUSY'), 60000);
 		rl.pluginRemoteRequest(
 			NcModernView.safe('undo answer', (error, data) => undone(info, error, data)),
@@ -100,7 +65,7 @@
 		// a newer move that can't be undone must not leave the previous one's button standing
 		n ? show(1 < n
 			? t('UNDO_MOVED_N', { N: n.toLocaleString(), FOLDER: folderName(info.to) })
-			: t('UNDO_MOVED', { FOLDER: folderName(info.to) }), SHOW_MS, info) : toast && hide();
+			: t('UNDO_MOVED', { FOLDER: folderName(info.to) }), SHOW_MS, info) : toast.hide();
 	});
 
 	// core's own answer handler runs first and unchanged
@@ -121,8 +86,7 @@
 	NcModernView.onView('MailMessageList', () => {
 		wrapRequest();
 		window.shortcuts?.add('z', 'meta', ['MessageList', 'FolderList', 'MessageView'], () => {
-			if (pending && !document.activeElement?.matches('input, textarea, [contenteditable]')) {
-				undo();
+			if (!document.activeElement?.matches('input, textarea, [contenteditable]') && toast.press()) {
 				return false;
 			}
 		});
