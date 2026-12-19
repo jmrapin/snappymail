@@ -1,0 +1,86 @@
+/*
+ * Nextcloud Modern View: the menu of the settings pages, in the look of the folder panel
+ * (sidebar.css), and folded to its icons like that panel (folders.css). Icons and tooltips come
+ * from js/settings-look.js.
+ */
+#rl-app #V-SettingsMenu > .b-toolbar {
+	display: flex;
+	align-items: center;
+	height: auto;
+	margin: 0;
+	padding: 10px 10px 6px !important;
+}
+#rl-app #V-SettingsMenu > .b-toolbar .btn:not(.toggleLeft) {
+	flex: 1;
+	justify-content: center;
+	margin: 0;
+}
+#rl-app #V-SettingsMenu nav {
+	padding: 0 8px 12px;
+}
+#rl-app #V-SettingsMenu nav a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	height: 36px;
+	min-height: 36px;
+	margin: 0 0 1px;
+	padding: 0 12px;
+	border-radius: var(--border-radius-element, 8px);
+	font-size: 14px;
+	line-height: 36px !important;
+}
+#rl-app #V-SettingsMenu nav a .mi {
+	width: 18px;
+	height: 18px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app #V-SettingsMenu nav a span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#rl-app #V-SettingsMenu nav a.selected {
+	background: var(--color-primary-element-light, #e5eff5);
+	color: var(--color-primary-element-light-text, #00293f);
+	font-weight: 600;
+}
+#rl-app #V-SettingsMenu nav a.selected .mi {
+	color: inherit;
+}
+
+/* ── folded ─────────────────────────────────────────────────────────── */
+/* the theme keeps this menu at 250px when the panel is folded, so the fold button did nothing */
+html.rl-left-panel-disabled #rl-app #rl-left:has(#V-SettingsMenu:not([hidden])) {
+	width: 65px !important;
+}
+html.rl-left-panel-disabled #rl-app #V-SettingsMenu > .b-toolbar {
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 0 6px !important;
+}
+html.rl-left-panel-disabled #rl-app #V-SettingsMenu > .b-toolbar .btn {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 44px;
+	height: 36px;
+	margin: 0;
+	padding: 0;
+}
+html.rl-left-panel-disabled #rl-app #V-SettingsMenu nav a {
+	justify-content: center;
+	width: 44px;
+	height: 40px;
+	margin: 2px auto;
+	padding: 0;
+}
+html.rl-left-panel-disabled #rl-app #V-SettingsMenu nav a .mi {
+	width: 20px;
+	height: 20px;
+}
+html.rl-left-panel-disabled #rl-app #V-SettingsMenu :is(nav a, .btn) > span {
+	display: none;
+}

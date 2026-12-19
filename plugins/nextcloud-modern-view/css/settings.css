@@ -3,54 +3,15 @@
  * titles, cards and icons). Same measures as Settings → Filters and Tags (filters.css).
  */
 
-/* ── menu: as the folder panel (sidebar.css) ────────────────────────── */
-#rl-app #V-SettingsMenu > .b-toolbar {
-	display: flex;
-	align-items: center;
-	height: auto;
-	margin: 0;
-	padding: 10px 10px 6px !important;
-}
-#rl-app #V-SettingsMenu > .b-toolbar .btn:not(.toggleLeft) {
-	flex: 1;
-	justify-content: center;
-	margin: 0;
-}
-#rl-app #V-SettingsMenu nav {
-	padding: 0 8px 12px;
-}
-#rl-app #V-SettingsMenu nav a {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	box-sizing: border-box;
-	height: 36px;
-	min-height: 36px;
-	margin: 0 0 1px;
-	padding: 0 12px;
-	border-radius: var(--border-radius-element, 8px);
-	font-size: 14px;
-	line-height: 36px !important;
-}
-#rl-app #V-SettingsMenu nav a .mi {
-	width: 18px;
-	height: 18px;
-	color: var(--color-text-maxcontrast, #6b6b6b);
-}
-#rl-app #V-SettingsMenu nav a span {
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-#rl-app #V-SettingsMenu nav a.selected {
-	background: var(--color-primary-element-light, #e5eff5);
-	color: var(--color-primary-element-light-text, #00293f);
-	font-weight: 600;
-}
-#rl-app #V-SettingsMenu nav a.selected .mi {
-	color: inherit;
-}
-
 /* ── title and cards ────────────────────────────────────────────────── */
+/* core leaves 62px free for a menu button that it only shows on phones. The cards
+   stay clear of the account switcher, which floats at the top right, from 1200px */
+@media screen and (min-width: 1200px) {
+	html #rl-app #V-SettingsPane {
+		height: calc(100% - 8px);
+		margin-top: 0;
+	}
+}
 #rl-app #V-SettingsPane > [id^="V-Settings-"] {
 	max-width: 720px;
 	font-size: 14px;
@@ -211,6 +172,23 @@
 	background: transparent;
 	line-height: 30px;
 	vertical-align: middle;
+}
+/* long addresses wrap instead of pushing the buttons out of the card (core: no wrapping) */
+#rl-app #V-SettingsPane .mv-set-card table tr {
+	white-space: normal;
+}
+#rl-app #V-SettingsPane .mv-set-card table :is(.account-name, .identity-name, .folder-name, .key-user) {
+	line-height: 1.4;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+/* "Are you sure?": core only makes it invisible, so it kept its width in every row */
+#rl-app #V-SettingsPane .mv-set-card .button-confirm-delete:not(.delete-access) {
+	display: none;
+}
+#rl-app #V-SettingsPane .identity-default {
+	color: var(--color-text-maxcontrast, #6b6b6b);
 }
 #rl-app #V-SettingsPane .mv-set-card table th {
 	color: var(--color-text-maxcontrast, #6b6b6b);

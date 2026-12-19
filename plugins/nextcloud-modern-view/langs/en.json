@@ -49,6 +49,7 @@
 		"SIDE_UNREAD_FOLDERS": "Show only folders with unread messages",
 		"SIDE_FLAGGED": "Show flagged messages",
 		"SIDE_TOGGLE": "Fold or unfold the folder panel",
+		"SETTINGS_TOGGLE": "Fold or unfold the menu",
 		"SIDE_MANAGE": "Manage folders",
 		"FILTER": "Filter",
 		"FILTER_UNREAD": "Unread",

@@ -118,13 +118,21 @@
 
 	NcModernView.onView('SettingsMenu', view => {
 		view.mvSettingsIcon = item => 'mi-' + (MENU[item.route] || 'settings');
+		// the folded menu shows only icons, so every entry needs a tooltip
+		view.mvSettingsTip = item => '[title]' + item.label;
 		const root = template('SettingsMenu'),
 			link = root?.querySelector('nav a'),
+			back = root?.querySelector('.btn[data-i18n="GLOBAL/BACK"]'),
 			bind = link?.getAttribute('data-bind') || '',
 			label = /,\s*'data-i18n':\s*label/;
 		root && iconize(root);
+		root?.querySelector('.toggleLeft')?.setAttribute('data-i18n', '[title]MODERN_VIEW/SETTINGS_TOGGLE');
+		if (back) {
+			back.dataset.i18n = '[title]GLOBAL/BACK';
+			back.append(Element.fromHTML('<span data-i18n="GLOBAL/BACK"></span>'));
+		}
 		if (label.test(bind)) {
-			link.setAttribute('data-bind', bind.replace(label, ''));
+			link.setAttribute('data-bind', bind.replace(label, ", 'data-i18n': $root.mvSettingsTip($data)"));
 			link.append(Element.fromHTML('<i class="mi" data-bind="css: $root.mvSettingsIcon($data)"></i>'),
 				Element.fromHTML('<span data-bind="attr: { \'data-i18n\': label }"></span>'));
 		}
