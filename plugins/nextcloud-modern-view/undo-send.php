@@ -69,7 +69,7 @@ trait NcmvUndoSend
 	{
 		$sFile = $this->sendHoldFile('id');
 		return $this->jsonResponse(__FUNCTION__, [
-			'cancelled' => $sFile && @\rename($sFile, $sFile . '.undo')
+			'cancelled' => $sFile && \is_file($sFile) && @\rename($sFile, $sFile . '.undo')
 		]);
 	}
 
@@ -88,6 +88,12 @@ trait NcmvUndoSend
 			\usleep(200000);
 			\clearstatcache(true, $sFile);
 		} while (\time() < $iUntil && \is_file($sFile));
+		// Nextcloud logs a failed unlink() or rename() even with @, so look first; the result of the
+		// call itself still decides when both happen at the same moment
+		if (\is_file("{$sFile}.undo")) {
+			@\unlink("{$sFile}.undo");
+			return false;
+		}
 		return @\unlink($sFile) || !@\unlink("{$sFile}.undo");
 	}
 

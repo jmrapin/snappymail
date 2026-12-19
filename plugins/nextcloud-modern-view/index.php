@@ -30,7 +30,7 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.11.0',
+		VERSION  = '0.11.1',
 		RELEASE  = '2026-12-20',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
