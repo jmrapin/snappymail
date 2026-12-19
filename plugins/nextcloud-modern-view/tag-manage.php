@@ -13,20 +13,6 @@ trait NcmvTagManage
 	private static int $iTagListSeconds = 60;
 
 	/**
-	 * Sends the user's own tag settings along with the page
-	 */
-	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig) : void
-	{
-		if (!$bAdmin && $bAuth) {
-			try {
-				$aConfig['tags'] = $this->getUserSettings()['tags'] ?? [];
-			} catch (\Throwable $oException) {
-				\SnappyMail\Log::warning('NCMV', "tag settings: {$oException->getMessage()}");
-			}
-		}
-	}
-
-	/**
 	 * Every keyword in use, with how many messages in how many folders have it
 	 */
 	public function DoTags() : array

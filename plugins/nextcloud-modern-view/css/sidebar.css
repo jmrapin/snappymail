@@ -1,0 +1,261 @@
+/*
+ * Nextcloud Modern View: the folder panel (templates/MailFolderList.html, js/sidebar.js). Laid out
+ * like Outlook on the web, in the colours of the user's Nextcloud theme. The folded icon strip is
+ * in folders.css.
+ */
+#rl-app .mv-side {
+	--mv-row: 34px;
+	padding-right: 0;
+	font-size: 14px;
+}
+#rl-app .mv-side .mi {
+	width: 18px;
+	height: 18px;
+}
+
+/* new message and contacts */
+#rl-app .mv-side .b-toolbar {
+	gap: 8px;
+	padding: 10px 10px 6px;
+}
+#rl-app .b-folders.mv-side .b-toolbar .btn.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box !important;
+	height: 38px;
+	margin: 0 !important;
+	padding: 0 12px;
+	border-radius: var(--border-radius-element, 8px) !important;
+	font-size: 14px;
+	line-height: 1;
+}
+#rl-app .b-folders.mv-side .b-toolbar .btn.buttonCompose {
+	flex: 1 1 auto;
+	gap: 8px;
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	height: 38px;
+	max-height: none;
+	font-weight: 600;
+}
+#rl-app .mv-side .b-toolbar .btn .mi {
+	margin: 0;
+}
+#rl-app .mv-side .b-toolbar .buttonComposeText {
+	line-height: 1.5;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#rl-app .b-folders.mv-side .b-toolbar .btn.buttonContacts {
+	flex: none;
+	width: 38px;
+	min-width: 38px;
+	padding: 0;
+}
+
+#rl-app .mv-side .b-content {
+	top: 54px;
+	bottom: 48px;
+	padding: 0 8px 12px;
+	color: var(--color-main-text, #222);
+}
+
+/* section headings */
+#rl-app .mv-side-sec + .mv-side-sec {
+	margin-top: 8px;
+}
+#rl-app .mv-side-head {
+	display: flex;
+	align-items: center;
+	height: var(--mv-row);
+}
+#rl-app .mv-side-head a {
+	display: inline-flex;
+	align-items: center;
+	color: var(--color-main-text, #222);
+	text-decoration: none;
+}
+#rl-app .mv-side-head > a:first-child {
+	flex: 1;
+	gap: 4px;
+	min-width: 0;
+	height: 100%;
+	padding-left: 4px;
+	font-weight: 600;
+}
+#rl-app .mv-side-head .mv-side-act {
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: var(--border-radius-element, 8px);
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app .mv-side-head .mv-side-act.mv-on {
+	background: var(--color-primary-element-light, #e5eff5);
+	color: var(--color-primary-element-light-text, #00293f);
+}
+#rl-app .mv-side-head a:focus-visible,
+#rl-app .mv-side li a:focus-visible {
+	outline: 2px solid var(--color-primary-element, #00679e);
+	outline-offset: -2px;
+}
+#rl-app .mv-side-head .mv-side-act:hover {
+	background: var(--color-background-hover, #f5f5f5);
+	color: var(--color-main-text, #222);
+}
+#rl-app .mv-side-tree.mv-closed {
+	display: none;
+}
+
+/* rows: folders, favourites and tags */
+#rl-app .mv-side li {
+	line-height: normal;
+}
+#rl-app .mv-side li a,
+#rl-app .mv-side li a.selectable {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	height: var(--mv-row);
+	margin: 0 0 1px;
+	padding: 0 10px 0 var(--mv-indent, 24px);
+	border: 0;
+	border-radius: var(--border-radius-element, 8px);
+	color: var(--color-main-text, #222);
+	font-style: normal;
+	font-weight: 400;
+	line-height: var(--mv-row) !important;
+	text-indent: 0;
+	cursor: pointer;
+}
+#rl-app .mv-side .b-folders-user li a:not(.selectable) {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	cursor: default;
+}
+#rl-app .mv-side li a > .mi {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app .mv-side-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+#rl-app .mv-side li a:hover,
+#rl-app .mv-side li a.mv-menu-open {
+	background: var(--color-background-hover, #f5f5f5);
+}
+#rl-app .mv-side.b-folders li a.selected.selected,
+#rl-app .mv-side li a.selectable.droppableHover {
+	background: var(--color-primary-element-light, #e5eff5);
+	color: var(--color-primary-element-light-text, #00293f);
+}
+#rl-app .mv-side.b-folders li a.selected.selected,
+#rl-app .mv-side li a[data-unread],
+#rl-app .mv-side li a.unread-sub {
+	font-weight: 600;
+}
+#rl-app .mv-side li a.selected > .mi {
+	color: inherit;
+}
+#rl-app .mv-side .focused a.focused,
+#rl-app .focused .mv-side li a.focused {
+	box-shadow: inset 0 0 0 2px var(--color-primary-element, #00679e);
+}
+
+/* unread count: a plain number at the end of the row (core: a click there shows only unread) */
+#rl-app .mv-side .b-folders-system a[data-unread]::after,
+#rl-app .mv-side .b-folders-user a[data-unread]:not(.system)::after,
+#rl-app .mv-side .mv-side-favs a[data-unread]::after {
+	content: attr(data-unread);
+	position: static;
+	flex: none;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	background: none;
+	color: var(--color-primary-element, #00679e);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: inherit;
+	text-shadow: none;
+	transform: none;
+}
+#rl-app .mv-side li a.selected[data-unread]::after {
+	color: inherit !important;
+}
+
+/* "…" and the flagged filter of the inbox appear when the pointer is on the row */
+#rl-app .mv-side-more,
+#rl-app .mv-side .flag-icon {
+	display: none;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	margin: 0 -4px 0 0;
+	border-radius: 6px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app .mv-side li a:hover > .mv-side-more,
+#rl-app .mv-side li a.mv-menu-open > .mv-side-more,
+#rl-app .mv-side li a:hover > .flag-icon,
+#rl-app .mv-side li a.is-flagged > .flag-icon {
+	display: inline-flex;
+}
+#rl-app .mv-side-more:hover,
+#rl-app .mv-side .flag-icon:hover {
+	background: var(--color-background-dark, #ededed);
+	color: var(--color-main-text, #222);
+}
+#rl-app .mv-side .flag-icon::after {
+	content: '⚑';
+	color: inherit;
+	font-size: 15px;
+	opacity: 1;
+}
+#rl-app .mv-side .is-flagged .flag-icon::after {
+	content: '⚑';
+	color: var(--msgflag-\\flagged-color, #e9a900);
+}
+
+/* folder tree: a place for the arrow, then one step per level */
+#rl-app .mv-side-sign {
+	flex: none;
+	width: 18px !important;
+	height: 18px;
+	margin: 0 -6px 0 0;
+	font-size: 14px;
+}
+#rl-app .mv-side .b-folders-user { --mv-indent: 4px; }
+#rl-app .mv-side .b-folders-user li li { --mv-indent: 20px; }
+#rl-app .mv-side .b-folders-user li li li { --mv-indent: 36px; }
+#rl-app .mv-side .b-folders-user li li li li { --mv-indent: 52px; }
+#rl-app .mv-side .b-folders-user li li li li li { --mv-indent: 68px; }
+
+#rl-app .mv-side-tags .mv-tag-dot {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	margin: 0 3px;
+}
+#rl-app .mv-side .search-input-wrp {
+	width: auto;
+	margin: 6px 4px;
+	opacity: 1;
+}
+
+/* fold and manage, in one line */
+#rl-app .mv-side .b-footer.btn-toolbar {
+	display: flex;
+	justify-content: space-between;
+	box-sizing: border-box;
+	height: 48px;
+	padding: 6px 10px;
+	border-top: 1px solid var(--color-border, #ededed);
+}

@@ -1,0 +1,78 @@
+<!--
+	Nextcloud Modern View: the folder panel (js/sidebar.js, js/favorites.js, js/sidebar-tags.js,
+	css/sidebar.css). Core's script needs the classes b-content, selectable, flag-icon and
+	e-collapsed-sign, and the plugins/nextcloud plugin needs buttonContacts.
+-->
+<div class="b-folders mv-side g-ui-user-select-none">
+	<div class="b-toolbar btn-toolbar">
+		<a class="btn buttonCompose" data-bind="click: composeClick, css: {'btn-warning': composeInEdit, 'btn-success': !composeInEdit()}" data-i18n="[title]FOLDER_LIST/BUTTON_NEW_MESSAGE">
+			<i class="mi mi-edit"></i>
+			<span class="buttonComposeText" data-i18n="FOLDER_LIST/BUTTON_NEW_MESSAGE"></span>
+		</a>
+		<a class="btn buttonContacts" data-bind="visible: allowContacts, click: contactsClick" data-i18n="[title]GLOBAL/CONTACTS"><i class="mi mi-contacts"></i></a>
+	</div>
+	<div class="b-content">
+		<div class="mv-side-sec" data-bind="visible: mvFavorites().length">
+			<div class="mv-side-head">
+				<a href="#" data-bind="click: mvSections.favorites.toggle, attr: { 'aria-expanded': mvSections.favorites.expanded }"><i class="mi" data-bind="css: mvSections.favorites.icon"></i><span data-bind="text: mvT('MODERN_VIEW/SIDE_FAVORITES')"></span></a>
+			</div>
+			<ul class="mv-side-favs" data-bind="foreach: mvFavorites, visible: mvSections.favorites.open">
+				<li>
+					<a data-bind="dropmessages: $data,
+						css: { 'selected': selected, 'selectable': selectable, 'anim-action-class': actionBlink },
+						attr: { 'data-unread': unreadCount, title: fullName }">
+						<i data-bind="css: $root.mvIcon($data)"></i>
+						<span class="mv-side-name" data-bind="text: localName"></span>
+						<span class="mv-side-more"><i class="mi mi-more-horiz"></i></span>
+					</a>
+				</li>
+			</ul>
+		</div>
+		<div class="mv-side-sec">
+			<div class="mv-side-head">
+				<a href="#" data-bind="click: mvSections.folders.toggle, attr: { 'aria-expanded': mvSections.folders.expanded }"><i class="mi" data-bind="css: mvSections.folders.icon"></i><span data-bind="text: mvT('SETTINGS_LABELS/FOLDERS')"></span></a>
+				<a href="#" class="mv-side-act" data-bind="click: mvToggleUnseen, css: { 'mv-on': filterUnseen }, attr: { title: mvT('MODERN_VIEW/SIDE_UNREAD_FOLDERS') }"><i class="mi mi-filter-list"></i></a>
+				<a href="#" class="mv-side-act" data-bind="click: mvCreateFolder, attr: { title: mvT('POPUPS_CREATE_FOLDER/TITLE_CREATE_FOLDER') }"><i class="mi mi-create-new-folder"></i></a>
+			</div>
+			<div class="mv-side-tree" data-bind="css: { 'mv-closed': !mvSections.folders.open() }">
+				<ul class="b-folders-system" data-bind="foreach: systemFolders">
+					<li>
+						<a data-bind="dropmessages: $data,
+							css: { 'selected': selected, 'selectable': selectable, 'anim-action-class': actionBlink, 'is-flagged': isFlagged },
+							attr: { 'data-unread': unreadCount, title: localName }">
+							<i data-bind="css: $root.mvIcon($data)"></i>
+							<span class="mv-side-name" data-bind="text: localName"></span>
+							<!-- ko if: isInbox -->
+							<span class="flag-icon" data-bind="attr: { title: $root.mvT('MODERN_VIEW/SIDE_FLAGGED') }"></span>
+							<!-- /ko -->
+							<span class="mv-side-more"><i class="mi mi-more-horiz"></i></span>
+						</a>
+					</li>
+				</ul>
+				<div class="search-input-wrp" data-bind="visible: foldersFilterVisible">
+					<input type="search" id="folderSearchInput" data-bind="textInput: foldersFilter" data-i18n="[placeholder]GLOBAL/SEARCH">
+					<a data-bind="click: clearFolderSearch, visible: foldersFilter">✕</a>
+				</div>
+				<ul class="b-folders-user" data-bind="css: {unreadOnly: filterUnseen}, template: { name: 'MailFolderListItem', foreach: folderListVisible }"></ul>
+			</div>
+		</div>
+		<div class="mv-side-sec" data-bind="visible: mvSideTags().length">
+			<div class="mv-side-head">
+				<a href="#" data-bind="click: mvSections.tags.toggle, attr: { 'aria-expanded': mvSections.tags.expanded }"><i class="mi" data-bind="css: mvSections.tags.icon"></i><span data-bind="text: mvT('MODERN_VIEW/TAGS')"></span></a>
+			</div>
+			<ul class="mv-side-tags" data-bind="foreach: mvSideTags, visible: mvSections.tags.open">
+				<li>
+					<a href="#" data-bind="click: filter, css: { 'selected': active }, attr: { title: title }">
+						<i class="mv-tag-dot" data-bind="css: color"></i>
+						<span class="mv-side-name" data-bind="text: label"></span>
+					</a>
+				</li>
+			</ul>
+		</div>
+		<div class="move-action-content-wrapper" data-bind="visible: moveAction"></div>
+	</div>
+	<div class="b-footer btn-toolbar">
+		<a class="mv-btn mv-side-fold" data-bind="click: toggleLeftPanel, attr: { title: mvT('MODERN_VIEW/SIDE_TOGGLE') }"><i class="mi mi-chevron-left"></i></a>
+		<a class="mv-btn hide-on-panel-disabled" data-bind="click: configureFolders, attr: { title: mvT('MODERN_VIEW/SIDE_MANAGE') }"><i class="mi mi-settings"></i></a>
+	</div>
+</div>

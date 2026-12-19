@@ -1,0 +1,13 @@
+<li>
+	<a data-bind="dropmessages: $data,
+	   css: { 'selected': selected() && !isSystemFolder(), 'system': isSystemFolder, 'selectable': canBeSelected, 'unread-sub': hasUnreadInSub, 'anim-action-class': actionBlink },
+	   attr: { 'data-unread': unreadCount, href: href, title: name }">
+		<i data-bind="css: $root.mvFoldIcon($data)"></i>
+		<i data-bind="css: $root.mvIcon($data)"></i>
+		<span class="mv-side-name" data-bind="text: name"></span>
+		<span class="mv-side-more"><i class="mi mi-more-horiz"></i></span>
+	</a>
+	<!-- ko if: hasVisibleSubfolders -->
+	<ul data-bind="template: { name: 'MailFolderListItem', foreach: visibleSubfolders }, css: { 'collapsed': collapsed() }"></ul>
+	<!-- /ko -->
+</li>

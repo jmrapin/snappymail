@@ -14,7 +14,8 @@ const icons = ['reply','reply_all','forward','attach_email','attach_file','archi
 	'link','image','add_photo_alternate','undo','redo','format_clear','format_color_text','format_color_fill',
 	'format_textdirection_l_to_r','format_textdirection_r_to_l',
 	'light_mode','dark_mode','text_decrease','text_increase',
-	'flag-fill','report_off','edit_note','indeterminate_check_box'];
+	'flag-fill','report_off','edit_note','indeterminate_check_box',
+	'inbox','draft','create_new_folder','settings','more_horiz'];
 let css = `/*
  * Material Symbols, Rounded, weight 400 (outline style; "-fill" = filled variant)
  * Copyright Google LLC, Apache License 2.0 - https://github.com/google/material-design-icons

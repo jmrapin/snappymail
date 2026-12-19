@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/favorites.php';
 require_once __DIR__ . '/undo-move.php';
 require_once __DIR__ . '/undo-send.php';
 require_once __DIR__ . '/tag-manage.php';
@@ -20,6 +21,7 @@ require_once __DIR__ . '/tag-manage.php';
  */
 class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
+	use NcmvFavorites;
 	use NcmvUndoMove;
 	use NcmvUndoSend;
 	use NcmvTagManage;
@@ -28,16 +30,16 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.10.0',
+		VERSION  = '0.11.0',
 		RELEASE  = '2026-12-20',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
 		LICENSE  = 'MIT',
-		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, select all in a folder, coloured tag labels with their own settings page, tags on several messages, undo after moving, deleting or sending, unsubscribe link';
+		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, folder panel with favourites, tags and a folder menu, select all in a folder, coloured tag labels with their own settings page, tags on several messages, undo after moving, deleting or sending, unsubscribe link';
 
 	const
-		CSS = ['symbols', 'folders', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'flag', 'tags', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'toast', 'filters', 'tag-settings', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
-		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'toast', 'undo', 'undo-send', 'tag-prefs', 'tags', 'tag-labels', 'tag-settings', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
+		CSS = ['symbols', 'sidebar', 'folders', 'folder-menu', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'flag', 'tags', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'toast', 'filters', 'tag-settings', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
+		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'toast', 'undo', 'undo-send', 'tag-prefs', 'tags', 'tag-labels', 'tag-settings', 'sidebar', 'favorites', 'sidebar-tags', 'folder-menu', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
 
 	public function Init() : void
 	{
@@ -52,6 +54,10 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addTemplate('templates/MailMessageView.html');
 		// The single action bar (js/onebar.js)
 		$this->addTemplate('templates/NcModernViewBar.html');
+		// The folder panel (js/sidebar.js)
+		$this->addTemplate('templates/MailFolderList.html');
+		$this->addTemplate('templates/MailFolderListItem.html');
+		$this->addJsonHook('NcmvFavorites', 'DoFavorites');
 		// Settings → Filters and its two popups (js/filters.js)
 		$this->addTemplate('templates/SettingsFilters.html');
 		$this->addTemplate('templates/PopupsSieveScript.html');
@@ -71,6 +77,22 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addHook('json.before-SendMessage', 'BeforeSendMessage');
 		$this->addJsonHook('NcmvSendState', 'DoSendState');
 		$this->addJsonHook('NcmvSendUndo', 'DoSendUndo');
+	}
+
+	/**
+	 * Sends the user's own settings along with the page: tags (tag-manage.php), favourite folders
+	 */
+	public function FilterAppDataPluginSection(bool $bAdmin, bool $bAuth, array &$aConfig) : void
+	{
+		if (!$bAdmin && $bAuth) {
+			try {
+				$aSettings = $this->getUserSettings();
+				$aConfig['tags'] = $aSettings['tags'] ?? [];
+				$aConfig['favorites'] = $aSettings['favorites'] ?? [];
+			} catch (\Throwable $oException) {
+				\SnappyMail\Log::warning('NCMV', "user settings: {$oException->getMessage()}");
+			}
+		}
 	}
 
 	/**
