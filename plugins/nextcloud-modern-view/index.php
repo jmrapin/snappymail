@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/undo-move.php';
+
 /**
  * Modern message view for SnappyMail in Nextcloud (fork-only plugin).
  *
@@ -16,20 +18,22 @@
  */
 class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 {
+	use NcmvUndoMove;
+
 	const
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.7.1',
+		VERSION  = '0.8.0',
 		RELEASE  = '2026-12-19',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
 		LICENSE  = 'MIT',
-		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, select all in a folder, coloured tag labels, tags on several messages, unsubscribe link';
+		DESCRIPTION = 'Outlook-like mail view: one action bar, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window, narrow-window layouts, select all in a folder, coloured tag labels, tags on several messages, undo after moving or deleting, unsubscribe link';
 
 	const
-		CSS = ['symbols', 'folders', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'flag', 'tags', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'filters', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
-		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'tags', 'tag-labels', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
+		CSS = ['symbols', 'folders', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'flag', 'tags', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'narrow', 'list-width', 'fullscreen', 'select-all', 'delete-ask', 'undo', 'filters', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'editor-toolbar', 'editor-colors', 'editor-images'],
+		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'undo', 'tags', 'tag-labels', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest'];
 
 	public function Init() : void
 	{
@@ -50,6 +54,10 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addTemplate('templates/PopupsFilter.html');
 		// "Select all in this folder" (js/select-all.js)
 		$this->addJsonHook('NcmvFolderUids', 'DoFolderUids');
+		// "Moved to Trash · Undo" (js/undo.js, undo-move.php)
+		$this->addHook('json.before-MessageMove', 'BeforeMessageMove');
+		$this->addHook('json.after-MessageMove', 'AfterMessageMove');
+		$this->addJsonHook('NcmvUndoMove', 'DoUndoMove');
 	}
 
 	/**
@@ -63,11 +71,7 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		if (!\strlen($sFolder)) {
 			throw new \RainLoop\Exceptions\ClientException(\RainLoop\Notifications::CantGetMessageList);
 		}
-		$oActions = \RainLoop\Api::Actions();
-		$oImap = $oActions->ImapClient();
-		if (!$oImap->IsLoggined()) {
-			$oActions->getAccountFromToken()->ImapConnectAndLogin($oActions->Plugins(), $oImap, $oActions->Config());
-		}
+		$oImap = $this->imapClient();
 		$oImap->FolderExamine($sFolder);
 		$bUseCache = false;
 		$oCriterias = \MailSo\Imap\SearchCriterias::fromString(
@@ -79,6 +83,20 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		);
 		$aUids = \array_map('intval', $oImap->MessageSearch((string) $oCriterias, true));
 		return $this->jsonResponse(__FUNCTION__, $aUids);
+	}
+
+	/**
+	 * The mail server connection of this request, logged in. Core's own (protected)
+	 * initMailClientConnection() does the same for core's actions.
+	 */
+	private function imapClient() : \MailSo\Imap\ImapClient
+	{
+		$oActions = \RainLoop\Api::Actions();
+		$oImap = $oActions->ImapClient();
+		if (!$oImap->IsLoggined()) {
+			$oActions->getAccountFromToken()->ImapConnectAndLogin($oActions->Plugins(), $oImap, $oActions->Config());
+		}
+		return $oImap;
 	}
 
 	protected function configMapping() : array

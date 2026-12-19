@@ -44,16 +44,6 @@
 		});
 	};
 
-	const findFolder = (fullName, list) => {
-		for (const folder of list || []) {
-			const found = folder.fullName === fullName ? folder : findFolder(fullName, folder.subFolders?.());
-			if (found) {
-				return found;
-			}
-		}
-		return null;
-	};
-
 	NcModernView.tags = {
 		// core's options of the open message, with the icon the menu shows
 		single: options => options.map(tag => ({
@@ -76,12 +66,10 @@
 		// the × of a label on the open message (js/tag-labels.js): that message only
 		remove: (msg, keyword) => setTag([msg], keyword, false, [msg.uid]),
 
-		folderOf: msg => findFolder(msg.folder, rl.app.folderList?.()),
-
 		// same question and clean-up as core's newTag()
 		create: messages => {
 			const keyword = prompt(rl.i18n('MESSAGE/NEW_TAG'), '')?.replace(/[\s\\]+/g, ''),
-				folder = messages.length && findFolder(messages[0].folder, rl.app.folderList?.());
+				folder = messages.length && NcModernView.findFolder(messages[0].folder);
 			if (!keyword || !folder) {
 				return;
 			}

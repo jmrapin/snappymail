@@ -33,10 +33,7 @@
 	};
 
 	const folderName = fullName => {
-		let found;
-		const walk = list => (list || []).forEach(f =>
-			found || (f.fullName === fullName ? found = f : walk(f.subFolders?.())));
-		walk(rl.app?.folderList?.());
+		const found = NcModernView.findFolder(fullName);
 		return found ? (found.localName?.() || found.name()) : fullName;
 	};
 

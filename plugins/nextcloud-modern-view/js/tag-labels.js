@@ -34,7 +34,7 @@
 	const labels = msg => {
 		const flags = msg?.flags?.() || [];
 		return flags.some(flag => '\\' !== flag[0])
-			? (NcModernView.tags.folderOf(msg)?.optionalTags() || [])
+			? (NcModernView.findFolder(msg.folder)?.optionalTags() || [])
 				.filter(tag => flags.includes(tag.toLowerCase()))
 				.map(tag => ({
 					value: tag,

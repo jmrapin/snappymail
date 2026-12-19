@@ -98,6 +98,20 @@
 			a.remove();
 		},
 
+		// core's folder model by its full name, or null
+		findFolder: fullName => {
+			const find = list => {
+				for (const folder of list || []) {
+					const found = folder.fullName === fullName ? folder : find(folder.subFolders?.());
+					if (found) {
+						return found;
+					}
+				}
+				return null;
+			};
+			return find(rl.app?.folderList?.());
+		},
+
 		openTab: url => url && window.open(url, '_blank', 'noopener')
 	};
 
