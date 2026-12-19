@@ -148,6 +148,9 @@
 					<span class="flagParent mv-flag" data-bind="css: { flagOn: message().isFlagged() }"><i class="mi" data-bind="css: mvFlagIcon"></i></span>
 				</span>
 			</div>
+			<div class="mv-tags" data-bind="foreach: mvTags">
+				<span class="mv-tag" data-bind="css: color"><span data-bind="text: label"></span><a href="#" data-bind="click: remove, attr: { title: removeTitle }">×</a></span>
+			</div>
 			<div class="mv-from">
 				<span class="mv-name" data-bind="text: mvFromName, attr: { title: message().from }"></span>
 				<span class="mv-addr" data-bind="text: mvFromAddr, visible: mvFromAddr"></span>
@@ -186,11 +189,6 @@
 		<div id="messageItem">
 			<div class="messageItemHeader mv-header2" data-bind="if: message, i18nUpdate: message">
 				<div class="hasVirus" data-bind="visible: message().hasVirus" data-i18n="MESSAGE/HAS_VIRUS_WARNING"></div>
-				<!-- ko if: tagsAllowed -->
-				<div class="messageTags mv-tags" data-bind="visible: tagsToHTML">
-					<span class="messageAssignedTags" data-bind="html: tagsToHTML"></span>
-				</div>
-				<!-- /ko -->
 			</div>
 			<div tabindex="0" data-bind="initDom: mvBodyFocusInit">
 

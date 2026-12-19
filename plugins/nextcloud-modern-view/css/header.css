@@ -5,6 +5,7 @@
 
 /*
  * subject ............................. shield flag
+ * [tag] [tag]                                        (css/tags.css)
  * [pic] name <address>                         date
  * [pic] To: recipients  ⌄ details
  *       [details panel: Cc, Date, Size, Spam]
@@ -14,6 +15,7 @@
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	grid-template-areas:
 		"subj subj subj"
+		"tags tags tags"
 		"pic  from date"
 		"pic  to   to"
 		".    det  det";
@@ -214,7 +216,7 @@
 	white-space: nowrap;
 }
 
-/* tags and virus warning: scroll with the message, aligned with the sender text */
+/* virus warning: scrolls with the message, aligned with the sender text */
 #rl-app .messageView .messageItemHeader.mv-header2 {
 	padding: 0 20px 0 76px;
 	background: transparent;
@@ -222,11 +224,6 @@
 	border-radius: 0;
 }
 #rl-app .mv-header2:empty { display: none; }
-#rl-app .mv-header2 .mv-tags {
-	margin: 8px 0 0;
-	padding: 0;
-	border: 0;
-}
 #rl-app .mv-header2 .hasVirus {
 	margin: 8px 0 0;
 }

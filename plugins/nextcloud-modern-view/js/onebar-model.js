@@ -27,7 +27,14 @@
 		const
 			store = rl.app.messageList,
 			message = () => V.message?.(),
-			targets = () => store.listCheckedOrSelected?.() || [],
+			listTargets = () => store.listCheckedOrSelected?.() || [],
+			// Core's selection is empty while the list (re)loads, and stays empty when the open message
+			// is not on the loaded page. [].every() is true, so without the open message as a fallback
+			// the flag button showed "flagged" for a message that isn't.
+			targets = () => {
+				const list = listTargets();
+				return list.length ? list : [message()].filter(Boolean);
+			},
 			m = { L, V, t: key => rl.i18n(key) };
 
 		m.checkedCount = C('bar checked', () => store.listChecked?.().length || 0, 0);
@@ -78,12 +85,22 @@
 			: NcModernView.tags.single(V.mvTagOptions()), []);
 		// with the whole folder selected, the page's state decides the direction for all of it
 		const folderWide = () => NcModernView.selectAll?.size() > 0;
+		// core's list actions do nothing without a selection, so set the open message's flag here
+		const setOpen = (kind, flag, on) => {
+			const msg = message();
+			on ? msg.flags.push(flag) : msg.flags.remove(flag);
+			rl.app.Remote.request('MessageSet' + kind, null,
+				{ folder: msg.folder, uids: msg.uid, setAction: on ? 1 : 0 });
+		};
+		const toggle = (kind, flag, on, core) => listTargets().length ? core() : setOpen(kind, flag, on);
 		m.toggleSeen = () => m.hasTarget() && (folderWide()
 			? NcModernView.selectAll.setFlag('Seen', m.allUnseen())
-			: (m.allUnseen() ? L.listSetSeen() : L.listUnsetSeen()));
+			: toggle('Seen', '\\seen', m.allUnseen(),
+				() => m.allUnseen() ? L.listSetSeen() : L.listUnsetSeen()));
 		m.toggleFlag = () => m.hasTarget() && (folderWide()
 			? NcModernView.selectAll.setFlag('Flagged', !m.allFlagged())
-			: (m.allFlagged() ? L.listUnsetFlags() : L.listSetFlags()));
+			: toggle('Flagged', '\\flagged', !m.allFlagged(),
+				() => m.allFlagged() ? L.listUnsetFlags() : L.listSetFlags()));
 
 		// open-message helpers (links and menu items)
 		m.emlLink = C('bar eml', () => message()?.downloadLink?.() || '#', '#');

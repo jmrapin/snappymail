@@ -47,7 +47,7 @@
 	<a class="mv-btn dropdown-toggle" id="mv-bar-tags-toggle" data-mv-ovf="13" data-mv-sub="#mv-bar-tags" href="#" tabindex="-1" data-bind="css: { disabled: !hasTarget() }, attr: { title: tagsTitle }"><i class="mi mi-label"></i></a>
 	<menu class="dropdown-menu mv-menu" id="mv-bar-tags" role="menu" aria-labelledby="mv-bar-tags-toggle">
 		<!-- ko foreach: tagOptions -->
-		<li role="presentation"><a href="#" tabindex="-1" data-bind="click: toggle, attr: { title: value }"><i class="mi" data-bind="css: icon"></i><span data-bind="text: label, attr: { class: css }"></span></a></li>
+		<li role="presentation"><a href="#" tabindex="-1" data-bind="click: toggle, attr: { title: value }"><i class="mi" data-bind="css: icon"></i><i class="mv-tag-dot" data-bind="css: color"></i><span data-bind="text: label"></span></a></li>
 		<!-- /ko -->
 		<li role="presentation"><a href="#" tabindex="-1" data-bind="click: newTag"><i class="mi mi-label"></i><span data-bind="text: t('MESSAGE/NEW_TAG')"></span></a></li>
 	</menu>

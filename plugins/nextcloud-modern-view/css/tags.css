@@ -1,0 +1,114 @@
+/*
+ * Nextcloud Modern View: tags as coloured labels (js/tag-labels.js), like Outlook's categories.
+ * One base colour per tag; mixing it with Nextcloud's background and text colours gives a soft
+ * label with readable text in light and dark mode alike.
+ */
+#rl-app .mv-tag-red { --mv-tag: #d13438; }
+#rl-app .mv-tag-orange { --mv-tag: #e07b00; }
+#rl-app .mv-tag-green { --mv-tag: #138a36; }
+#rl-app .mv-tag-blue { --mv-tag: #1a6fd6; }
+#rl-app .mv-tag-purple { --mv-tag: #8246c8; }
+#rl-app .mv-tag-teal { --mv-tag: #00837e; }
+#rl-app .mv-tag-pink { --mv-tag: #e0528c; }
+#rl-app .mv-tag-brown { --mv-tag: #8e562e; }
+#rl-app .mv-tag-indigo { --mv-tag: #4f52b2; }
+#rl-app .mv-tag-olive { --mv-tag: #7f8c1a; }
+#rl-app .mv-tag-cyan { --mv-tag: #0099bc; }
+#rl-app .mv-tag-grey,
+#rl-app .mv-tag-more { --mv-tag: #69797e; }
+#rl-app .mv-tag-magenta { --mv-tag: #b4009e; }
+
+#rl-app .mv-tag {
+	display: inline-block;
+	box-sizing: border-box;
+	max-width: 100%;
+	overflow: hidden;
+	padding: 0 8px;
+	border-radius: 10px;
+	background-color: color-mix(in srgb, var(--mv-tag) 18%, var(--color-main-background, #fff));
+	color: color-mix(in srgb, var(--mv-tag) 55%, var(--color-main-text, #222));
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* message list: on the sender's line, between the name and the date */
+#rl-app .mv-row-tags {
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	gap: 4px;
+	max-width: 38%;
+	margin: 0 6px;
+}
+#rl-app .mv-row-tags:empty {
+	display: none;
+}
+/* Side by side, core lets a row wrap into two lines. Leave room for a short name, the date and the
+   flag, or the flag drops to the second line: the labels give way first, then the name */
+html.sm-msgView-side #rl-app .mv-row-tags,
+html.rl-mobile #rl-app .mv-row-tags {
+	max-width: calc(100% - 216px);
+	margin: 0 4px;
+}
+html.sm-msgView-side #rl-app .senderParent:has(+ .mv-row-tags:not(:empty)),
+html.rl-mobile #rl-app .senderParent:has(+ .mv-row-tags:not(:empty)) {
+	flex-basis: 50px;
+}
+#rl-app .mv-row-tags .mv-tag {
+	min-width: 0;
+	font-size: 11px;
+	line-height: 17px;
+}
+#rl-app .mv-row-tags .mv-tag-more {
+	flex: none;
+	padding: 0 6px;
+}
+/* The labels carry the colour. Core colours the text of a tagged row, but the theme undoes that
+   on every row except the focused one, so one of several tagged rows stood out */
+#rl-app .messageListPlace .messageListItem[class*="msgflag-"] {
+	color: inherit;
+}
+
+/* open message: under the subject */
+#rl-app .mv-header .mv-tags {
+	grid-area: tags;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: -2px 0 10px;
+}
+#rl-app .mv-header .mv-tags:empty {
+	display: none;
+}
+#rl-app .mv-tags .mv-tag {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 4px 0 10px;
+	border-radius: 12px;
+	font-size: 13px;
+	line-height: 24px;
+}
+#rl-app .mv-tags .mv-tag > a {
+	width: 18px;
+	margin-left: 4px;
+	border-radius: 9px;
+	color: inherit;
+	line-height: 18px;
+	text-align: center;
+	text-decoration: none;
+}
+#rl-app .mv-tags .mv-tag > a:hover,
+#rl-app .mv-tags .mv-tag > a:focus-visible {
+	background-color: color-mix(in srgb, var(--mv-tag) 30%, transparent);
+	outline: none;
+}
+
+/* Tags menu */
+#rl-app .mv-tag-dot {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background-color: var(--mv-tag);
+}

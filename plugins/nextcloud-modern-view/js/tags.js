@@ -21,11 +21,12 @@
 		return n ? (n < messages.length ? 'some' : 'all') : 'none';
 	};
 
-	const setTag = (messages, keyword, on) => {
-		const flag = keyword.toLowerCase(),
-			uids = NcModernView.selectAll?.size()
-				? [...store().listCheckedOrSelectedUidsWithSubMails()]
-				: messages.map(msg => msg.uid);
+	const tickedUids = messages => NcModernView.selectAll?.size()
+		? [...store().listCheckedOrSelectedUidsWithSubMails()]
+		: messages.map(msg => msg.uid);
+
+	const setTag = (messages, keyword, on, uids = tickedUids(messages)) => {
+		const flag = keyword.toLowerCase();
 		uids.length && rl.app.Remote.request('MessageSetKeyword', NcModernView.safe('set tag', error => {
 			if (error) {
 				alert(rl.i18n('NOTIFICATIONS/MailServerError'));
@@ -55,18 +56,27 @@
 
 	NcModernView.tags = {
 		// core's options of the open message, with the icon the menu shows
-		single: options => options.map(tag => ({ ...tag, icon: tag.checked ? ICON.all : ICON.none })),
+		single: options => options.map(tag => ({
+			...tag,
+			icon: tag.checked ? ICON.all : ICON.none,
+			color: NcModernView.tagColor(tag.value)
+		})),
 
 		ticked: messages => (messages[0]?.tagOptions() || []).map(tag => {
 			const has = state(messages, tag.value.toLowerCase());
 			return {
-				css: tag.css,
+				color: NcModernView.tagColor(tag.value),
 				value: tag.value,
 				label: tag.label,
 				icon: ICON[has],
 				toggle: () => setTag(messages, tag.value, 'all' !== has)
 			};
 		}),
+
+		// the × of a label on the open message (js/tag-labels.js): that message only
+		remove: (msg, keyword) => setTag([msg], keyword, false, [msg.uid]),
+
+		folderOf: msg => findFolder(msg.folder, rl.app.folderList?.()),
 
 		// same question and clean-up as core's newTag()
 		create: messages => {
