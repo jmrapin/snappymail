@@ -4,8 +4,8 @@
 	It acts on the ticked messages, or on the open message when nothing is ticked; "one"-message
 	actions are disabled while messages are ticked. data-mv-ovf = overflow order (highest leaves
 	first, js/overflow.js); data-mv-sub = the ▾ menu whose items go into ☰ with it.
-	Order follows Outlook on the web: Delete / Archive / Spam / Move first (the triage actions
-	used most), then Reply / Forward, which so sit nearer the reading pane.
+	Order follows Outlook on the web: Delete / Archive / Move, then Spam, then Reply / Forward, then
+	Read / Tags / Flag, then Download / Print. Icon colours: css/icon-colors.css.
 -->
 <a class="mv-btn mv-mobile-only" data-bind="click: toggleLeft" data-i18n="[title]SETTINGS_LABELS/FOLDERS"><i class="mi mi-folder"></i></a>
 <a class="mv-btn mv-mobile-only mv-primary" data-bind="click: compose" data-i18n="[title]FOLDER_LIST/BUTTON_NEW_MESSAGE"><i class="mi mi-edit"></i></a>
@@ -23,13 +23,15 @@
 	</menu>
 </div>
 <a class="mv-btn" data-mv-key="Z" data-mv-ovf="7" data-bind="visible: L.archiveAllowed, command: L.archiveCommand" data-i18n="[title]GLOBAL/TO_ARCHIVE"><i class="mi mi-archive"></i></a>
-<a class="mv-btn" data-mv-ovf="8" data-bind="visible: L.canMarkAsSpam, command: L.spamCommand" data-i18n="[title]GLOBAL/TO_SPAM"><i class="mi mi-report"></i></a>
-<a class="mv-btn" data-mv-ovf="8" data-bind="visible: L.isSpamFolder, command: L.notSpamCommand" data-i18n="[title]GLOBAL/NOT_SPAM"><i class="mi mi-report-off"></i></a>
-<a class="mv-btn mv-move-btn" data-mv-key="Insert" data-mv-ovf="9" data-bind="command: L.moveCommand" data-i18n="[title]GLOBAL/MOVE_TO"><i class="mi mi-drive-file-move"></i><i class="mi mi-arrow-drop-down mv-dd-caret"></i></a>
+<a class="mv-btn mv-move-btn" data-mv-key="Insert" data-mv-ovf="8" data-bind="command: L.moveCommand" data-i18n="[title]GLOBAL/MOVE_TO"><i class="mi mi-drive-file-move"></i><i class="mi mi-arrow-drop-down mv-dd-caret"></i></a>
 
 <span class="mv-sep"></span>
-<a class="mv-btn mv-rep" data-mv-key="R" data-mv-ovf="2" data-bind="visible: !isDraft(), command: reply" data-i18n="[title]MESSAGE/BUTTON_REPLY"><i class="mi mi-reply"></i></a>
-<a class="mv-btn mv-rep" data-mv-key="A" data-mv-ovf="4" data-bind="visible: !isDraft(), command: replyAll" data-i18n="[title]MESSAGE/BUTTON_REPLY_ALL"><i class="mi mi-reply-all"></i></a>
+<a class="mv-btn" data-mv-ovf="9" data-bind="visible: L.canMarkAsSpam, command: L.spamCommand" data-i18n="[title]GLOBAL/TO_SPAM"><i class="mi mi-report"></i></a>
+<a class="mv-btn" data-mv-ovf="9" data-bind="visible: L.isSpamFolder, command: L.notSpamCommand" data-i18n="[title]GLOBAL/NOT_SPAM"><i class="mi mi-report-off"></i></a>
+
+<span class="mv-sep"></span>
+<a class="mv-btn" data-mv-key="R" data-mv-ovf="2" data-bind="visible: !isDraft(), command: reply" data-i18n="[title]MESSAGE/BUTTON_REPLY"><i class="mi mi-reply"></i></a>
+<a class="mv-btn" data-mv-key="A" data-mv-ovf="4" data-bind="visible: !isDraft(), command: replyAll" data-i18n="[title]MESSAGE/BUTTON_REPLY_ALL"><i class="mi mi-reply-all"></i></a>
 <a class="mv-btn" data-mv-key="F" data-mv-ovf="5" data-mv-sub="#mv-bar-fwd" data-bind="visible: !isDraft(), command: forward" data-i18n="[title]MESSAGE/BUTTON_FORWARD"><i class="mi mi-forward"></i></a>
 <div class="btn-group mv-split-dd" data-bind="visible: !isDraft(), registerBootstrapDropdown: true">
 	<a class="mv-btn mv-caret dropdown-toggle" id="mv-bar-fwd-toggle" data-bind="css: { disabled: fwdMenuOff }" href="#" tabindex="-1" data-i18n="[title]GLOBAL/MORE"><i class="mi mi-arrow-drop-down"></i></a>
@@ -38,11 +40,10 @@
 		<li role="presentation"><a href="#" tabindex="-1" data-bind="command: forwardAsAttachment"><i class="mi mi-attach-email"></i><span data-i18n="MESSAGE/BUTTON_FORWARD_AS_ATTACHMENT"></span></a></li>
 	</menu>
 </div>
-<a class="mv-btn mv-rep" data-mv-ovf="2" data-bind="visible: isDraft, command: edit" data-i18n="[title]MESSAGE/BUTTON_EDIT"><i class="mi mi-edit"></i></a>
+<a class="mv-btn" data-mv-ovf="2" data-bind="visible: isDraft, command: edit" data-i18n="[title]MESSAGE/BUTTON_EDIT"><i class="mi mi-edit"></i></a>
 
 <span class="mv-sep"></span>
 <a class="mv-btn" data-mv-ovf="11" data-bind="css: { disabled: !hasTarget() }, click: toggleSeen, attr: { title: seenTitle, 'data-mv-key': seenKey }"><i class="mi" data-bind="css: seenIcon"></i></a>
-<a class="mv-btn" data-mv-key="I" data-mv-ovf="12" data-bind="css: { disabled: !hasTarget(), 'mv-on': allFlagged }, click: toggleFlag, attr: { title: flagTitle }"><i class="mi" data-bind="css: flagIcon"></i></a>
 <div class="btn-group" data-bind="visible: V.tagsAllowed, registerBootstrapDropdown: true">
 	<a class="mv-btn dropdown-toggle" id="mv-bar-tags-toggle" data-mv-ovf="13" data-mv-sub="#mv-bar-tags" href="#" tabindex="-1" data-bind="css: { disabled: !hasTarget() }, attr: { title: tagsTitle }"><i class="mi mi-label"></i></a>
 	<menu class="dropdown-menu mv-menu" id="mv-bar-tags" role="menu" aria-labelledby="mv-bar-tags-toggle">
@@ -52,6 +53,9 @@
 		<li role="presentation"><a href="#" tabindex="-1" data-bind="click: newTag"><i class="mi mi-label"></i><span data-bind="text: t('MESSAGE/NEW_TAG')"></span></a></li>
 	</menu>
 </div>
+<a class="mv-btn" data-mv-key="I" data-mv-ovf="12" data-bind="css: { disabled: !hasTarget(), 'mv-on': allFlagged }, click: toggleFlag, attr: { title: flagTitle }"><i class="mi" data-bind="css: flagIcon"></i></a>
+
+<span class="mv-sep"></span>
 <a class="mv-btn" data-mv-ovf="14" data-mv-sub="#mv-bar-dl" data-bind="visible: L.downloadAsZipAllowed, command: L.downloadAttachCommand" data-i18n="[title]MESSAGE_LIST/DOWNLOAD_ALL_ATTACHMENTS"><i class="mi mi-download"></i></a>
 <div class="btn-group mv-split-dd" data-bind="registerBootstrapDropdown: true">
 	<a class="mv-btn mv-caret dropdown-toggle" id="mv-bar-dl-toggle" data-bind="css: { disabled: dlMenuOff }" href="#" tabindex="-1" data-i18n="[title]GLOBAL/MORE"><i class="mi mi-arrow-drop-down"></i></a>

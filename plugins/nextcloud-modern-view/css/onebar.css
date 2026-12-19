@@ -52,11 +52,6 @@ html.mv-onebar #rl-app #rl-right.mv-onebar-on .messageView {
 	height: 100%;
 }
 
-/* Reply / Reply all in the Nextcloud colour (also right in dark mode), apart from Forward */
-#rl-app #mv-onebar .mv-btn.mv-rep {
-	color: var(--color-primary-element, #00679e);
-}
-
 /* mobile only: folders panel and compose (the list toolbar that had them is hidden) */
 #rl-app #mv-onebar .mv-mobile-only {
 	display: none;

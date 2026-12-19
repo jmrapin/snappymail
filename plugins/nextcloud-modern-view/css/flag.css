@@ -1,9 +1,9 @@
 /*
  * Nextcloud Modern View: the flag icon in the action bar, the message header and the list rows
- * (js/flag.js). One colour for all three: the theme's flagged colour.
+ * (js/flag.js). One colour for all three: red, as in Outlook.
  */
 #rl-app {
-	--mv-flag-color: var(--msgflag-\\flagged-color, #e0a800);
+	--mv-flag-color: var(--color-element-error, #c90000);
 }
 
 /* list rows: core's ☆ / ★ is a ::after text; the icons replace it */

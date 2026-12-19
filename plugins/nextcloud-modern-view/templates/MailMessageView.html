@@ -156,6 +156,11 @@
 				<span class="mv-addr" data-bind="text: mvFromAddr, visible: mvFromAddr"></span>
 				<a class="mv-unsub" target="_blank" href="#" data-bind="visible: mvUnsubLink, attr: { href: mvUnsubLink }, click: mvUnsubscribe, text: mvT('MODERN_VIEW/UNSUBSCRIBE')"></a>
 			</div>
+			<div class="mv-hactions mv-replies" data-bind="visible: canBeRepliedOrForwarded, css: { 'mv-replyall-first': mvReplyAllFirst }">
+				<a href="#" class="mv-hbtn" data-mv-key="R" data-bind="command: replyCommand" data-i18n="[title]MESSAGE/BUTTON_REPLY"><i class="mi mi-reply"></i></a>
+				<a href="#" class="mv-hbtn mv-replyall" data-mv-key="A" data-bind="command: replyAllCommand" data-i18n="[title]MESSAGE/BUTTON_REPLY_ALL"><i class="mi mi-reply-all"></i></a>
+				<a href="#" class="mv-hbtn" data-mv-key="F" data-bind="command: forwardCommand" data-i18n="[title]MESSAGE/BUTTON_FORWARD"><i class="mi mi-forward"></i></a>
+			</div>
 			<time class="mv-date" data-time-format="AUTO" data-bind="visible: 0 < message().dateTimestamp(), time: message().dateTimestamp()"></time>
 			<div class="mv-to">
 				<!-- ko if: message().to.length -->

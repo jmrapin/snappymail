@@ -1,0 +1,41 @@
+/*
+ * Nextcloud Modern View: icon colours by meaning, as in Outlook on the web: green = archive,
+ * blue = move / forward, amber = spam, purple = reply, red = flag; everything else stays neutral.
+ *
+ * The colours are Nextcloud's own (--color-element-*), which have a light and a dark value. The
+ * theme's main colour is not used: an admin can make it grey, and the buttons then look disabled.
+ * Nextcloud has no purple, so it is mixed with the text colour: darker in light mode, lighter in
+ * dark mode. Rules go by icon, so the buttons, their ▾ menus and their ☰ entries all match.
+ */
+#rl-app {
+	--mv-ic-green: var(--color-element-success, #099f05);
+	--mv-ic-blue: var(--color-element-info, #0077c7);
+	--mv-ic-amber: var(--color-element-warning, #bf7900);
+	--mv-ic-red: var(--color-element-error, #c90000);
+	--mv-ic-purple: #8f3fd0;
+	--mv-ic-purple: color-mix(in srgb, #9a45dd 80%, var(--color-main-text, #222));
+}
+
+#rl-app :is(#mv-onebar, .mv-toolbar, .mv-list-toolbar, .mv-hactions) .mi-archive {
+	color: var(--mv-ic-green);
+}
+#rl-app :is(#mv-onebar, .mv-toolbar, .mv-list-toolbar, .mv-hactions)
+	:is(.mi-drive-file-move, .mi-forward, .mi-attach-email) {
+	color: var(--mv-ic-blue);
+}
+#rl-app :is(#mv-onebar, .mv-toolbar, .mv-list-toolbar, .mv-hactions) .mi-report {
+	color: var(--mv-ic-amber);
+}
+#rl-app :is(#mv-onebar, .mv-toolbar, .mv-list-toolbar, .mv-hactions) :is(.mi-reply, .mi-reply-all) {
+	color: var(--mv-ic-purple);
+}
+/* outline = not flagged, filled = flagged (js/onebar-model.js) */
+#rl-app #mv-onebar :is(.mi-flag, .mi-flag-fill) {
+	color: var(--mv-ic-red);
+}
+
+/* menu icons are dimmed (toolbar.css); the coloured ones keep their full colour */
+#rl-app .mv-menu :is(.mi-archive, .mi-drive-file-move, .mi-forward, .mi-attach-email, .mi-report, .mi-reply),
+#rl-app .mv-menu :is(.mi-reply-all, .mi-flag, .mi-flag-fill) {
+	opacity: 1;
+}

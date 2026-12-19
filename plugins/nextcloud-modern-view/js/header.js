@@ -14,6 +14,8 @@
 		view.mvT = (key, values) => rl.i18n(key, values);
 
 		view.mvFromName = NcModernView.computed('mvFromName', () => from()?.name || from()?.email || '', '');
+		// the user's default action is "Reply all" (core setting): it then comes first
+		view.mvReplyAllFirst = NcModernView.computed('mvReplyAllFirst', () => 2 == view.msgDefaultAction?.(), false);
 		view.mvOpenInWindow = () => (view.message()?.popupMessage(), false);
 		view.mvFromAddr = NcModernView.computed('mvFromAddr',
 			() => from()?.name && from()?.email ? '<' + from().email + '>' : '', '');
