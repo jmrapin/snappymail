@@ -52,14 +52,9 @@ html.mv-onebar #rl-app #rl-right.mv-onebar-on .messageView {
 	height: 100%;
 }
 
-/* Reply / Reply all in a fixed blue, so they stand apart from Forward */
+/* Reply / Reply all in the Nextcloud colour (also right in dark mode), apart from Forward */
 #rl-app #mv-onebar .mv-btn.mv-rep {
-	color: #1a73e8;
-}
-
-/* flagged: the flag takes the warning colour */
-#rl-app #mv-onebar .mv-btn.mv-on {
-	color: var(--color-warning, #c28900);
+	color: var(--color-primary-element, #00679e);
 }
 
 /* mobile only: folders panel and compose (the list toolbar that had them is hidden) */

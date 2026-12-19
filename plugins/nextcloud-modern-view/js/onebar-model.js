@@ -67,9 +67,15 @@
 		m.seenIcon = C('bar seen icon', () => m.allUnseen() ? 'mi-mark-email-read' : 'mi-mark-email-unread', '');
 		m.seenTitle = C('bar seen title',
 			() => rl.i18n(m.allUnseen() ? 'MESSAGE_LIST/MENU_SET_SEEN' : 'MESSAGE_LIST/MENU_UNSET_SEEN'), '');
+		// core's shortcuts, for the tooltip (js/shortcut-tips.js)
+		m.seenKey = C('bar seen key', () => m.allUnseen() ? 'Q' : 'U', '');
+		m.flagIcon = C('bar flag icon', () => m.allFlagged() ? 'mi-flag-fill' : 'mi-flag', 'mi-flag');
 		m.flagTitle = C('bar flag title',
 			() => rl.i18n(m.allFlagged() ? 'MESSAGE_LIST/MENU_UNSET_FLAG' : 'MESSAGE_LIST/MENU_SET_FLAG'), '');
 		m.tagsTitle = C('bar tags title', () => NcModernView.t('TAGS'), '');
+		m.tagOptions = C('bar tags', () => m.checkedCount()
+			? NcModernView.tags.ticked(targets())
+			: NcModernView.tags.single(V.mvTagOptions()), []);
 		// with the whole folder selected, the page's state decides the direction for all of it
 		const folderWide = () => NcModernView.selectAll?.size() > 0;
 		m.toggleSeen = () => m.hasTarget() && (folderWide()
@@ -82,10 +88,8 @@
 		// open-message helpers (links and menu items)
 		m.emlLink = C('bar eml', () => message()?.downloadLink?.() || '#', '#');
 		m.rawLink = C('bar raw', () => message()?.viewRaw?.() || '#', '#');
-		m.unsubscribeLink = C('bar unsubscribe', () => V.firstUnsubsribeLink?.() || '', '');
-		// core's unsubscribe() does RFC 8058 one-click on the server and returns true (follow the
-		// link) when the message has no one-click header
-		m.unsubscribe = (...args) => ('function' === typeof V.unsubscribe ? V.unsubscribe(...args) : true);
+		m.unsubscribeLink = C('bar unsubscribe', () => V.mvUnsubLink(), '');
+		m.unsubscribe = () => V.mvUnsubscribe();
 		m.canViewHtml = C('bar html', () => !!(message()?.html?.() && !message()?.isHtml?.()), false);
 		m.canViewPlain = C('bar plain', () => !!message()?.isHtml?.(), false);
 		m.canSaveAttachmentsToNextcloud = C('bar nc att', () => !!V.saveNextcloud && !!V.mvAttCount?.(), false);
@@ -105,7 +109,10 @@
 			V.saveNextcloud();
 		});
 		m.saveMessageToNextcloud = onOpen(() => V.nextcloudSaveMsg());
-		m.newTag = () => (V.newTag?.(), false);
+		m.newTag = NcModernView.safe('new tag', () => {
+			m.checkedCount() ? NcModernView.tags.create(targets()) : m.single() && V.newTag();
+			return false;
+		}, false);
 
 		// list helpers
 		m.reload = () => (L.reload(), false);

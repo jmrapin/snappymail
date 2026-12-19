@@ -23,7 +23,7 @@
 
 		// replace a button's glyph with an outline icon; keeps its bindings, id and title.
 		// overflow: order in which it leaves a narrow toolbar (js/overflow.js), highest first
-		iconize = (button, icon, overflow) => {
+		iconize = (button, icon, overflow, key) => {
 			if (!button) {
 				return null;
 			}
@@ -31,11 +31,12 @@
 			button.classList.add('mv-btn');
 			button.replaceChildren(el(`<i class="mi mi-${icon}"></i>`));
 			overflow && button.setAttribute('data-mv-ovf', overflow);
+			key && button.setAttribute('data-mv-key', key); // js/shortcut-tips.js
 			return button;
 		},
 
-		reload = iconize(find('[data-bind*="click: reload"]'), 'refresh'),
-		move = iconize(find('[data-bind*="command: moveCommand"]'), 'drive-file-move', 9),
+		reload = iconize(find('[data-bind*="click: reload"]'), 'refresh', 0, 'mod+R'),
+		move = iconize(find('[data-bind*="command: moveCommand"]'), 'drive-file-move', 9, 'Insert'),
 		actions = find('.btn-group.onCheckedShow'),
 		moreGroup = find('#more-list-dropdown-id')?.closest('.btn-group'),
 		sortGroups = [find('#no-sort-list'), find('#sort-list-dropdown-id')].map(b => b?.closest('.btn-group'));
@@ -47,10 +48,10 @@
 
 	if (actions) {
 		// all four are also in core's ☰ menu, so they can overflow without a menu entry
-		iconize(actions.querySelector('[data-bind*="archiveCommand"]'), 'archive', 7);
+		iconize(actions.querySelector('[data-bind*="archiveCommand"]'), 'archive', 7, 'Z');
 		iconize(actions.querySelector('[data-bind*="command: spamCommand"]'), 'report', 8);
-		iconize(actions.querySelector('[data-bind*="notSpamCommand"]'), 'mark-email-read', 8);
-		iconize(actions.querySelector('[data-bind*="command: deleteCommand"]'), 'delete', 6);
+		iconize(actions.querySelector('[data-bind*="notSpamCommand"]'), 'report-off', 8);
+		iconize(actions.querySelector('[data-bind*="command: deleteCommand"]'), 'delete', 6, 'Delete');
 		actions.classList.add('mv-group');
 		move && actions.append(move);
 		reload?.after(el('<span class="mv-sep"></span>'));

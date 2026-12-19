@@ -1,0 +1,36 @@
+/*
+ * Nextcloud Modern View: the flag icon in the action bar, the message header and the list rows
+ * (js/flag.js). One colour for all three: the theme's flagged colour.
+ */
+#rl-app {
+	--mv-flag-color: var(--msgflag-\\flagged-color, #e0a800);
+}
+
+/* list rows: core's ☆ / ★ is a ::after text; the icons replace it */
+#rl-app .messageListItem .mv-flag-cell::after {
+	content: none;
+}
+#rl-app .messageListItem .mv-flag-cell .mi {
+	width: 18px;
+	height: 18px;
+	vertical-align: middle;
+}
+#rl-app .messageListItem .mv-flag-cell .mi-flag-fill,
+#rl-app .messageListItem.msgflag-\\flagged .mv-flag-cell .mi-flag,
+#rl-app .messageListItem.hasFlaggedSubMessage .mv-flag-cell .mi-flag {
+	display: none;
+}
+#rl-app .messageListItem.msgflag-\\flagged .mv-flag-cell .mi-flag-fill,
+#rl-app .messageListItem.hasFlaggedSubMessage .mv-flag-cell .mi-flag-fill {
+	display: inline-block;
+	color: var(--mv-flag-color);
+}
+#rl-app .messageListItem .mv-flag-cell:not(:hover) .mi-flag {
+	opacity: .5;
+}
+
+/* message header and action bar */
+#rl-app .mv-flag.flagOn,
+#rl-app #mv-onebar .mv-btn.mv-on {
+	color: var(--mv-flag-color);
+}

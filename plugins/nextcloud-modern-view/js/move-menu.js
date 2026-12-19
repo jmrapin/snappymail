@@ -5,7 +5,8 @@
  * a tree (typing filters them by path). Each row has two icons: move and copy; clicking the name
  * moves. Enter moves to the first match, Ctrl+Enter copies.
  * The click is caught in the capture phase so core's command binding (its "pick a folder in the
- * left panel" mode) doesn't also run; the move/copy uses core's MessagelistUserStore
+ * left panel" mode) doesn't also run; core's Insert shortcut opens this menu too. The move/copy uses
+ * core's MessagelistUserStore
  * (rl.app.messageList), exactly like dropping messages on a folder.
  */
 (rl => {
@@ -159,6 +160,24 @@
 			btn.classList.contains('disabled') || open(btn);
 		}, true);
 	};
+
+	// Core's Insert shortcut calls moveCommand() without an event; buttons and menu items pass one.
+	// Wrapped before the view is bound, so the bindings get the wrapper with the same canExecute.
+	NcModernView.onView('MailMessageList', view => {
+		const orig = view.moveCommand;
+		if (!orig || orig.mvWrapped) {
+			return;
+		}
+		const fromKey = NcModernView.safe('move shortcut', () => {
+			const btn = [...document.querySelectorAll('.mv-move-btn')]
+				.find(b => b.closest('.btn-toolbar')?.offsetWidth);
+			btn && orig.canExecute() && open(btn);
+			return !!btn;
+		}, false);
+		view.moveCommand = (...args) => args[1] || !fromKey() ? orig(...args) : undefined;
+		view.moveCommand.canExecute = orig.canExecute;
+		view.moveCommand.mvWrapped = true;
+	});
 
 	NcModernView.onBuild('MailMessageList', (view, dom) =>
 		NcModernView.hookMove(dom?.querySelector('.mv-list-toolbar [data-bind*="command: moveCommand"]')));

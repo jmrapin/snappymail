@@ -18,6 +18,8 @@
 
 	const HIDDEN = 'mv-ovf-hidden';
 
+	const buttonText = button => NcModernView.plainTitle(button) || button.textContent.trim();
+
 	const overflows = bar => {
 		const limit = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight);
 		return [...bar.children].some(child => child.offsetWidth && child.getBoundingClientRect().right > limit + .5);
@@ -54,7 +56,7 @@
 	// doesn't stretch ☰ and nothing can open outside the window. Its items are built on unfolding,
 	// so tag ticks are current.
 	const subEntry = (button, sub) => {
-		const li = entry(button, button, button.title || button.textContent.trim()),
+		const li = entry(button, button, buttonText(button)),
 			a = li.firstElementChild,
 			panel = Element.fromHTML('<ul class="mv-ovf-sub" role="menu" hidden></ul>'),
 			// usable while either the button or its ▾ caret is
@@ -80,7 +82,7 @@
 
 	const entries = (button, bar) => {
 		const sub = button.dataset.mvSub && bar.querySelector(button.dataset.mvSub);
-		return [sub ? subEntry(button, sub) : entry(button, button, button.title || button.textContent.trim())];
+		return [sub ? subEntry(button, sub) : entry(button, button, buttonText(button))];
 	};
 
 	// returns the buttons it hid, in toolbar order

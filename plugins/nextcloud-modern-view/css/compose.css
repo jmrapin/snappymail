@@ -62,6 +62,11 @@
 	opacity: .45;
 	cursor: default;
 }
+/* their tooltip says why (no key), so they still take the pointer; core ignores the click */
+#rl-app #V-PopupsCompose header .mv-cp-crypto.disabled {
+	pointer-events: auto;
+	background: transparent;
+}
 /* core 3.3: signing / encryption method (PGP or S/MIME), only when there is a choice */
 #rl-app #V-PopupsCompose header .mv-cp-method {
 	width: auto;

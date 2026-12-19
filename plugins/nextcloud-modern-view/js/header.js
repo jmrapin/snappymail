@@ -15,8 +15,6 @@
 
 		view.mvFromName = NcModernView.computed('mvFromName', () => from()?.name || from()?.email || '', '');
 		view.mvOpenInWindow = () => (view.message()?.popupMessage(), false);
-		view.mvStarIcon = NcModernView.computed('mvStarIcon',
-			() => view.message()?.isFlagged() ? 'mi-star-fill' : 'mi-star', 'mi-star');
 		view.mvFromAddr = NcModernView.computed('mvFromAddr',
 			() => from()?.name && from()?.email ? '<' + from().email + '>' : '', '');
 

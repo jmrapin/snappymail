@@ -11,10 +11,10 @@
 <div class="top-toolbar g-ui-user-select-none btn-toolbar mv-toolbar" data-bind="css: { 'mv-has-message': message, 'mv-busy': mvBusy }">
 	<a class="mv-btn buttonClose" data-bind="click: closeMessage" data-i18n="[title]GLOBAL/CLOSE"><i class="mi mi-close"></i></a>
 	<div class="mv-group mv-replies" data-bind="visible: canBeRepliedOrForwarded, css: {'mv-replyall-first': 2 == msgDefaultAction()}">
-		<a class="mv-btn mv-primary mv-reply" data-mv-ovf="2" data-bind="command: replyCommand" data-i18n="[title]MESSAGE/BUTTON_REPLY"><i class="mi mi-reply"></i></a>
-		<a class="mv-btn mv-primary mv-replyall" data-mv-ovf="4" data-bind="command: replyAllCommand" data-i18n="[title]MESSAGE/BUTTON_REPLY_ALL"><i class="mi mi-reply-all"></i></a>
+		<a class="mv-btn mv-primary mv-reply" data-mv-key="R" data-mv-ovf="2" data-bind="command: replyCommand" data-i18n="[title]MESSAGE/BUTTON_REPLY"><i class="mi mi-reply"></i></a>
+		<a class="mv-btn mv-primary mv-replyall" data-mv-key="A" data-mv-ovf="4" data-bind="command: replyAllCommand" data-i18n="[title]MESSAGE/BUTTON_REPLY_ALL"><i class="mi mi-reply-all"></i></a>
 		<span class="mv-split">
-			<a class="mv-btn mv-primary mv-forward" data-mv-ovf="5" data-bind="command: forwardCommand" data-i18n="[title]MESSAGE/BUTTON_FORWARD"><i class="mi mi-forward"></i></a>
+			<a class="mv-btn mv-primary mv-forward" data-mv-key="F" data-mv-ovf="5" data-bind="command: forwardCommand" data-i18n="[title]MESSAGE/BUTTON_FORWARD"><i class="mi mi-forward"></i></a>
 			<div class="btn-group mv-split-dd" data-bind="registerBootstrapDropdown: true">
 				<a class="mv-btn mv-primary mv-caret dropdown-toggle" id="mv-forward-dropdown-id" href="#" tabindex="-1" data-i18n="[title]GLOBAL/MORE"><i class="mi mi-arrow-drop-down"></i></a>
 				<menu class="dropdown-menu mv-menu" role="menu" aria-labelledby="mv-forward-dropdown-id">
@@ -27,17 +27,17 @@
 	<a class="mv-btn mv-primary buttonEdit" data-mv-ovf="2" data-bind="visible: isDraftFolder(), click: editCommand" data-i18n="[title]MESSAGE/BUTTON_EDIT"><i class="mi mi-edit"></i></a>
 	<span class="mv-sep mv-dup" data-bind="visible: message"></span>
 	<div class="mv-group" data-bind="visible: message">
-		<a class="mv-btn mv-dup" data-mv-ovf="7" data-bind="visible: archiveAllowed, command: archiveCommand" data-i18n="[title]GLOBAL/TO_ARCHIVE"><i class="mi mi-archive"></i></a>
+		<a class="mv-btn mv-dup" data-mv-ovf="7" data-mv-key="Z" data-bind="visible: archiveAllowed, command: archiveCommand" data-i18n="[title]GLOBAL/TO_ARCHIVE"><i class="mi mi-archive"></i></a>
 		<a class="mv-btn mv-dup" data-mv-ovf="8" data-bind="visible: canMarkAsSpam, command: spamCommand" data-i18n="[title]GLOBAL/TO_SPAM"><i class="mi mi-report"></i></a>
-		<a class="mv-btn mv-dup" data-mv-ovf="8" data-bind="visible: isSpamFolder, command: notSpamCommand" data-i18n="[title]GLOBAL/NOT_SPAM"><i class="mi mi-mark-email-read"></i></a>
-		<a class="mv-btn mv-danger mv-dup" data-mv-ovf="6" data-bind="visible: !canBeUndeleted(), command: deleteCommand" data-i18n="[title]GLOBAL/DELETE"><i class="mi mi-delete"></i></a>
+		<a class="mv-btn mv-dup" data-mv-ovf="8" data-bind="visible: isSpamFolder, command: notSpamCommand" data-i18n="[title]GLOBAL/NOT_SPAM"><i class="mi mi-report-off"></i></a>
+		<a class="mv-btn mv-danger mv-dup" data-mv-ovf="6" data-mv-key="Delete" data-bind="visible: !canBeUndeleted(), command: deleteCommand" data-i18n="[title]GLOBAL/DELETE"><i class="mi mi-delete"></i></a>
 		<a class="mv-btn" data-mv-ovf="6" data-bind="visible: canBeUndeleted, command: undeleteCommand" data-i18n="[title]GLOBAL/UNDELETE"><i class="mi mi-delete mv-rotate"></i></a>
 		<a class="mv-btn mv-dup" data-mv-ovf="9" data-bind="click: moveCommand" data-i18n="[title]GLOBAL/MOVE_TO"><i class="mi mi-drive-file-move"></i><i class="mi mi-arrow-drop-down mv-dd-caret"></i></a>
 	</div>
 	<span class="mv-spacer"></span>
 	<div class="mv-group" data-bind="visible: message">
-		<a class="mv-btn buttonUp" data-mv-ovf="3" data-bind="click: goUpCommand" data-i18n="[title]MESSAGE/BUTTON_THREAD_PREV"><i class="mi mi-chevron-left"></i></a>
-		<a class="mv-btn buttonDown" data-mv-ovf="3" data-bind="click: goDownCommand" data-i18n="[title]MESSAGE/BUTTON_THREAD_NEXT"><i class="mi mi-chevron-right"></i></a>
+		<a class="mv-btn buttonUp" data-mv-key="mod+↑" data-mv-ovf="3" data-bind="click: goUpCommand" data-i18n="[title]MESSAGE/BUTTON_THREAD_PREV"><i class="mi mi-chevron-left"></i></a>
+		<a class="mv-btn buttonDown" data-mv-key="mod+↓" data-mv-ovf="3" data-bind="click: goDownCommand" data-i18n="[title]MESSAGE/BUTTON_THREAD_NEXT"><i class="mi mi-chevron-right"></i></a>
 	</div>
 	<div class="btn-group mv-more" data-bind="visible: message, registerBootstrapDropdown: true, initDom: actionsMenu">
 		<a class="mv-btn dropdown-toggle" id="more-view-dropdown-id" href="#" tabindex="-1" data-i18n="[title]GLOBAL/MORE"><i class="mi mi-menu"></i></a>
@@ -48,7 +48,7 @@
 					<a href="#" tabindex="-1" data-bind="command: forwardAsAttachmentCommand"><i class="mi mi-attach-email"></i><span data-i18n="MESSAGE/BUTTON_FORWARD_AS_ATTACHMENT"></span></a>
 				</li>
 				<li role="presentation">
-					<a href="#" tabindex="-1" data-bind="command: editAsNewCommand"><i class="mi mi-edit"></i><span data-i18n="MESSAGE/BUTTON_EDIT_AS_NEW"></span></a>
+					<a href="#" tabindex="-1" data-bind="command: editAsNewCommand"><i class="mi mi-edit-note"></i><span data-i18n="MESSAGE/BUTTON_EDIT_AS_NEW"></span></a>
 				</li>
 			</div>
 			<div class="dividerbar">
@@ -64,8 +64,8 @@
 				<li role="presentation">
 					<a href="#" tabindex="-1" data-bind="command: deleteWithoutMoveCommand"><i class="mi mi-delete"></i><span data-i18n="MESSAGE_LIST/BUTTON_DELETE_WITHOUT_MOVE"></span></a>
 				</li>
-				<li role="presentation" data-bind="visible: firstUnsubsribeLink">
-					<a target="_blank" href="#" tabindex="-1" data-bind="attr: { href: firstUnsubsribeLink }, click: unsubscribe"><i class="mi mi-unsubscribe"></i><span data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></span></a>
+				<li role="presentation" data-bind="visible: mvUnsubLink">
+					<a target="_blank" href="#" tabindex="-1" data-bind="attr: { href: mvUnsubLink }, click: mvUnsubscribe"><i class="mi mi-unsubscribe"></i><span data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></span></a>
 				</li>
 			</div>
 			<!-- ko if: tagsAllowed -->
@@ -145,12 +145,13 @@
 						</span>
 					</span>
 					<a href="#" class="mv-popout" tabindex="0" data-bind="click: mvOpenInWindow, attr: { title: mvT('MESSAGE/BUTTON_IN_NEW_WINDOW') }"><i class="mi mi-open-in-new"></i></a>
-					<span class="flagParent mv-star" data-bind="css: { flagOn: message().isFlagged() }"><i class="mi" data-bind="css: mvStarIcon"></i></span>
+					<span class="flagParent mv-flag" data-bind="css: { flagOn: message().isFlagged() }"><i class="mi" data-bind="css: mvFlagIcon"></i></span>
 				</span>
 			</div>
 			<div class="mv-from">
 				<span class="mv-name" data-bind="text: mvFromName, attr: { title: message().from }"></span>
 				<span class="mv-addr" data-bind="text: mvFromAddr, visible: mvFromAddr"></span>
+				<a class="mv-unsub" target="_blank" href="#" data-bind="visible: mvUnsubLink, attr: { href: mvUnsubLink }, click: mvUnsubscribe, text: mvT('MODERN_VIEW/UNSUBSCRIBE')"></a>
 			</div>
 			<time class="mv-date" data-time-format="AUTO" data-bind="visible: 0 < message().dateTimestamp(), time: message().dateTimestamp()"></time>
 			<div class="mv-to">

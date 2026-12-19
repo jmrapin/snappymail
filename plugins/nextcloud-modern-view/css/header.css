@@ -1,10 +1,10 @@
 /*
- * Nextcloud Modern View: message header: subject, star, sender, date, To, details, tags.
+ * Nextcloud Modern View: message header: subject, flag, sender, date, To, details, tags.
  * Colours use the Nextcloud theme variables (--color-*); fallbacks are Nextcloud's light defaults.
  */
 
 /*
- * subject ............................. shield star
+ * subject ............................. shield flag
  * [pic] name <address>                         date
  * [pic] To: recipients  ⌄ details
  *       [details panel: Cc, Date, Size, Spam]
@@ -68,7 +68,7 @@
 	font-size: 15px;
 	font-weight: normal;
 }
-#rl-app .mv-star,
+#rl-app .mv-flag,
 #rl-app .mv-popout,
 #rl-app .mv-hbtn,
 #rl-app .mv-shield {
@@ -82,7 +82,7 @@
 	color: var(--color-text-maxcontrast, #6b6b6b);
 	cursor: pointer;
 }
-#rl-app .mv-star:hover,
+#rl-app .mv-flag:hover,
 #rl-app .mv-popout:hover,
 #rl-app .mv-popout:focus-visible,
 #rl-app .mv-hbtn:hover,
@@ -92,7 +92,7 @@
 	background-color: var(--color-background-hover, #f5f5f5);
 	outline: none;
 }
-#rl-app .mv-star .mi,
+#rl-app .mv-flag .mi,
 #rl-app .mv-shield .mi {
 	width: 22px;
 	height: 22px;
@@ -112,9 +112,6 @@
 #rl-app .mv-popout:hover,
 #rl-app .mv-hbtn:hover {
 	text-decoration: none;
-}
-#rl-app .mv-star.flagOn {
-	color: #e0a800;
 }
 #rl-app .mv-header .mv-from {
 	grid-area: from;
@@ -137,6 +134,16 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+/* js/unsubscribe.js */
+#rl-app .mv-header .mv-unsub {
+	flex: none;
+	font-size: 13px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	text-decoration: underline;
+}
+#rl-app .mv-header .mv-unsub:hover {
+	color: var(--color-main-text, #222);
 }
 #rl-app .mv-header .mv-date {
 	grid-area: date;

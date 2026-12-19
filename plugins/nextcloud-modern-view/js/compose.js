@@ -91,6 +91,7 @@
 			encryptMethod = methodSelect(bHeader, 'encryptMethods');
 		[sign, encrypt].forEach(b =>
 			b?.setAttribute('data-bind', b.getAttribute('data-bind').replace(/'btn-success'/, "'mv-on'")));
+		[sign, encrypt].forEach(b => b?.classList.add('mv-cp-crypto'));
 		const important = el(`<a class="mv-btn" data-bind="toggle: markAsImportant, css: { 'mv-on': markAsImportant }"
 			data-i18n="[title]COMPOSE/BUTTON_MARK_AS_IMPORTANT"><i class="mi mi-priority-high"></i></a>`);
 
