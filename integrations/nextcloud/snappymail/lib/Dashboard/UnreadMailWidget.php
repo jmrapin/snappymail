@@ -3,6 +3,7 @@
 namespace OCA\SnappyMail\Dashboard;
 
 use OCA\SnappyMail\AppInfo\Application;
+use OCA\SnappyMail\Util\SenderPicture;
 use OCA\SnappyMail\Util\SnappyMailHelper;
 
 use OCP\AppFramework\Services\IInitialState;
@@ -93,15 +94,16 @@ class UnreadMailWidget implements IAPIWidgetV2, IButtonWidget, IAPIWidget, IIcon
 			$baseURL = $this->urlGenerator->linkToRoute('snappymail.page.index') . '#';
 
 			foreach ($MessageCollection as $Message) {
+				$sender = $Message->From()[0] ?? null;
 				$result[] = new WidgetItem(
 					// title
-					$Message->From()->ToString(),
+					$sender ? SenderPicture::name($sender) : $this->l10n->t('Unknown sender'),
 					// subtitle
-					$Message->Subject(),
+					\trim($Message->Subject()) ?: $this->l10n->t('(No subject)'),
 					// link
 					$baseURL . '/mailbox/INBOX/m' . $Message->Uid(),
-					// iconUrl use the avatar?
-					'',
+					// iconUrl
+					$sender ? SenderPicture::url($this->urlGenerator, $sender) : '',
 					// sinceId
 					$Message->ETag('')
 				);
@@ -113,23 +115,35 @@ class UnreadMailWidget implements IAPIWidgetV2, IButtonWidget, IAPIWidget, IIcon
 
 	public function getItemsV2(string $userId, ?string $since = null, int $limit = 7): WidgetItems
 	{
-		$items = $this->getItems($userId, $since, $limit);
-		return new WidgetItems(
-			$items,
-			empty($items) ? $this->l10n->t('No messages') : '',
-		);
+		$message = '';
+		try {
+			$items = $this->getItems($userId, $since, $limit);
+			if (!$items && SnappyMailHelper::hasAccount()) {
+				$message = \RainLoop\Api::Actions()->getAccountFromToken(false)
+					? $this->l10n->t('No unread mail')
+					: $this->l10n->t('Could not open your mailbox');
+			}
+		} catch (\Throwable $e) {
+			// e.g. mail server down
+			\OCP\Server::get(\Psr\Log\LoggerInterface::class)->warning('Dashboard widget: ' . $e->getMessage(), ['app' => 'snappymail']);
+			$items = [];
+			$message = $this->l10n->t('Could not open your mailbox');
+		}
+		return new WidgetItems($items, $message);
 	}
 
 	public function getWidgetButtons(string $userId): array
 	{
-		return [
+		$buttons = [
 			new WidgetButton(
 				WidgetButton::TYPE_MORE,
 				$this->urlGenerator->linkToRouteAbsolute('snappymail.page.index'),
 				$this->l10n->t('Open SnappyMail'),
-			),
-
-			new WidgetButton(
+			)
+		];
+		// Nextcloud shows this button each time the list is empty, so also when all mail is read
+		if (!SnappyMailHelper::hasAccount()) {
+			$buttons[] = new WidgetButton(
 				WidgetButton::TYPE_SETUP,
 //				$this->urlGenerator->linkToRouteAbsolute('snappymail.page.index'),
 				$this->urlGenerator->linkToRouteAbsolute(
@@ -137,8 +151,9 @@ class UnreadMailWidget implements IAPIWidgetV2, IButtonWidget, IAPIWidget, IIcon
 					['section' => 'snappymail']
 				),
 				$this->l10n->t('Set up an account'),
-			)
-		];
+			);
+		}
+		return $buttons;
 	}
 
 	public function getIconUrl(): string

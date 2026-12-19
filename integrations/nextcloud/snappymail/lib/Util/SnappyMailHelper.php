@@ -261,6 +261,24 @@ class SnappyMailHelper
 		return false;
 	}
 
+	/**
+	 * Is the user signed in to a mailbox, or can SnappyMail sign in by itself?
+	 * Does not connect to the mail server.
+	 */
+	public static function hasAccount(): bool
+	{
+		try {
+			static::loadApp();
+			if (\RainLoop\Api::Actions()->getMainAccountFromToken(false)) {
+				return true;
+			}
+			$aCredentials = static::getLoginCredentials();
+			return $aCredentials[1] && $aCredentials[2];
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}
+
 	private static function getLoginCredentials(): array
 	{
 		$sUID = static::getUID();

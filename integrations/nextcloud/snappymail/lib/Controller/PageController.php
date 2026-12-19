@@ -2,6 +2,7 @@
 
 namespace OCA\SnappyMail\Controller;
 
+use OCA\SnappyMail\Util\SenderPicture;
 use OCA\SnappyMail\Util\SnappyMailHelper;
 use OCA\SnappyMail\ContentSecurityPolicy;
 
@@ -248,8 +249,12 @@ class PageController extends Controller
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 */
-	public function avatar(string $bimi, string $encodedEmail)
+	public function avatar(string $bimi, string $encodedEmail, string $name = '')
 	{
+		if ('' !== $name) {
+			// The dashboard widget, always wants a picture
+			return SenderPicture::response(SnappyMailHelper::getURLGenerator(), $bimi, $encodedEmail, $name);
+		}
 		SnappyMailHelper::loadApp();
 		$oActions = \RainLoop\Api::Actions();
 		// Call the plugin's ServiceAvatar method
