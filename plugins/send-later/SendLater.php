@@ -142,9 +142,23 @@ class SendLater
 	/**
 	 * The scheduled emails saved in this mailbox whose time came: sent. $fSmtp(string $sFrom): a signed-in SMTP client
 	 * of that mailbox ('' = this one); $fImapOf(string $sFrom): an IMAP client of it for the copy in Sent ([client,
-	 * close it?]). Once the server took an email it is marked sent at once: it never goes out twice.
+	 * close it?]). Once the server took an email it is marked sent at once: it never goes out twice. Neither when the
+	 * webmail and a timer get here together: one does the work, the other leaves at once (the lock ends with the process).
 	 */
 	public static function due(\MailSo\Imap\ImapClient $oImap, string $sEmail, callable $fSmtp, callable $fImapOf): int
+	{
+		$rLock = \fopen(self::file($sEmail) . '.lock', 'c');
+		if (!$rLock || !\flock($rLock, LOCK_EX | LOCK_NB)) {
+			return 0;
+		}
+		try {
+			return self::sendDue($oImap, $sEmail, $fSmtp, $fImapOf);
+		} finally {
+			\fclose($rLock);
+		}
+	}
+
+	private static function sendDue(\MailSo\Imap\ImapClient $oImap, string $sEmail, callable $fSmtp, callable $fImapOf): int
 	{
 		$iSent = 0;
 		foreach (self::read($sEmail)['scheduled'] as $sId => $aRow) {
