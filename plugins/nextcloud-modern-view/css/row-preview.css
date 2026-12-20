@@ -1,0 +1,23 @@
+/*
+ * Nextcloud Modern View: the message's first words under the subject (js/row-preview.js).
+ * Only where core gives a row two lines (side by side, mobile): there the row is a wrapping flex
+ * box, and a full-width item with a high order becomes its third line. With the message list over
+ * the full width a row is a single line, so the preview stays in the tooltip.
+ */
+#rl-app .mv-row-preview {
+	display: none;
+}
+html.sm-msgView-side #rl-app .mv-row-preview:not(:empty),
+html.rl-mobile #rl-app .mv-row-preview:not(:empty) {
+	display: block;
+	flex: 0 0 100%;
+	order: 4; /* after core's subject (1), flag (1), size (2) and attachment (3) */
+	box-sizing: border-box;
+	overflow: hidden;
+	padding-right: 5px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-weight: normal;
+	line-height: 18px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

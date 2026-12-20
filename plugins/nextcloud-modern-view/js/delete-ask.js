@@ -5,7 +5,8 @@
  * or Spam, or "Delete permanently" (App/User.js moveMessagesToFolderType). It passes just the text
  * POPUPS_ASK/DESC_WANT_DELETE_MESSAGES and Yes / No. That call is recognised by its text; the
  * count comes from the same store function core used to collect the messages a moment earlier
- * (so it includes "select all in this folder", js/select-all.js). Every other use of the popup
+ * (so it includes "select all in this folder", js/select-all.js), or from NcModernView.deleteCount
+ * while a row's own delete button asks (js/row-actions.js). Every other use of the popup
  * (passwords, other questions) is left as it is. Styles: css/delete-ask.css.
  */
 (rl => {
@@ -16,13 +17,15 @@
 	const t = (key, values) => NcModernView.t(key, values),
 		esc = NcModernView.esc;
 
-	const count = () => rl.app?.messageList?.listCheckedOrSelectedUidsWithSubMails?.()?.size || 1;
+	const count = () => NcModernView.deleteCount
+		|| rl.app?.messageList?.listCheckedOrSelectedUidsWithSubMails?.()?.size || 1;
 
 	// the whole page is ticked but the folder has more: say that the rest is not included
 	// (selecting all of them is a separate click on the list's banner, js/select-all.js)
 	const notIncluded = n => {
 		const store = rl.app?.messageList, page = store?.() || [];
-		if (NcModernView.selectAll?.size() || n !== page.length || !page.every(item => item.checked?.())) {
+		if (NcModernView.deleteCount || NcModernView.selectAll?.size()
+		 || n !== page.length || !page.every(item => item.checked?.())) {
 			return 0;
 		}
 		return Math.max(0, (store.count?.() || 0) - n);

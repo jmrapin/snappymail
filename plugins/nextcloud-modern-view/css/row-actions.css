@@ -1,0 +1,64 @@
+/*
+ * Nextcloud Modern View: read / unread and delete on the message row under the mouse
+ * (js/row-actions.js). They lie over the date, which hides meanwhile, so nothing in the row moves.
+ * Not on touch screens (no hover), and not while messages are ticked.
+ */
+#rl-app .mv-row-actions {
+	display: none;
+}
+@media (hover: hover) {
+	#rl-app .b-content:not(:has(.messageListItem.checked)) .messageListItem:hover .mv-row-actions {
+		display: flex;
+		position: absolute;
+		top: 50%;
+		right: 8px;
+		width: auto; /* core stretches every second div of a row */
+		padding: 0;
+		background-color: inherit; /* the row's own hover colour, over a long name or label */
+		transform: translateY(-50%);
+	}
+	#rl-app .b-content:not(:has(.messageListItem.checked)) .messageListItem:hover time {
+		visibility: hidden;
+	}
+	/* one-line rows: the size stands next to the date */
+	html:not(.sm-msgView-side) #rl-app .b-content:not(:has(.messageListItem.checked)) .messageListItem:hover .sizeParent {
+		visibility: hidden;
+	}
+	/* two-line rows: on the first line over the date, left of the flag (33px wide in core) */
+	html.sm-msgView-side #rl-app .b-content:not(:has(.messageListItem.checked)) .messageListItem:hover .mv-row-actions {
+		top: 9px;
+		right: 41px;
+		transform: none;
+	}
+	[dir="rtl"] #rl-app .b-content:not(:has(.messageListItem.checked)) .messageListItem:hover .mv-row-actions {
+		right: auto;
+		left: 8px;
+	}
+	html.sm-msgView-side[dir="rtl"] #rl-app .b-content:not(:has(.messageListItem.checked)) .messageListItem:hover .mv-row-actions {
+		left: 41px;
+	}
+}
+#rl-app .mv-row-act {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: var(--border-radius, 4px);
+	color: var(--color-main-text, #222);
+}
+#rl-app .mv-row-act .mi {
+	width: 18px;
+	height: 18px;
+}
+#rl-app .mv-row-act:hover {
+	background-color: var(--color-background-darker, #dbdbdb);
+}
+#rl-app .mv-row-act[data-mv-act="delete"]:hover {
+	color: var(--color-element-error, #c90000);
+}
+/* one of the two, by the row's state */
+#rl-app .messageListItem.unseen .mv-row-act[data-mv-act="unread"],
+#rl-app .messageListItem:not(.unseen) .mv-row-act[data-mv-act="read"] {
+	display: none;
+}
