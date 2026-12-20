@@ -11,6 +11,7 @@ const icons = ['reply','reply_all','forward','attach_email','attach_file','archi
 	'send','save','contacts','signature','lock','priority_high','minimize',
 	'format_bold','format_italic','format_underlined','strikethrough_s','subscript','superscript',
 	'format_list_numbered','format_list_bulleted','format_quote','format_indent_decrease','format_indent_increase',
+	'format_align_left','format_align_center','format_align_right',
 	'link','image','add_photo_alternate','undo','redo','format_clear','format_color_text','format_color_fill',
 	'format_textdirection_l_to_r','format_textdirection_r_to_l',
 	'settings','manage_accounts','palette','key','arrow_back','notifications','play_arrow','lock_open','check','add',

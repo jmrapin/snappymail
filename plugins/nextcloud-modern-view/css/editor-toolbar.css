@@ -32,6 +32,8 @@
 #rl-app .squire-toolbar .btn-group + .btn-group {
 	border-left: 1px solid var(--color-border, #ededed);
 }
+/* plain text: only the mode picker, as in core (the display above would undo that) */
+#rl-app .squire-mode-plain .squire-toolbar .btn-group:not(#squire-toolgroup-mode),
 #rl-app .squire-toolbar .btn-group:empty {
 	display: none;
 }

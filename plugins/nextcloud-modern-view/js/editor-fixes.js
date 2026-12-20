@@ -25,12 +25,11 @@
 
 	// 3. A selection dragged to the end of a line usually ends at the START of the next line;
 	// Squire then takes that line too (an extra empty bullet). Like Word, a line the selection only
-	// touches at its very start is left out of lists, quote and indent.
-	const modifyBlocks = Squire.prototype.modifyBlocks;
-	Squire.prototype.modifyBlocks = function (modify, range) {
+	// touches at its very start is left out of lists, quote, indent, alignment
+	// and text direction.
+	const skipTouchedLine = (editor, range) => {
 		try {
-			range = range || this.getSelection();
-			const root = this.getRoot(), end = range && !range.collapsed && range.endContainer,
+			const root = editor.getRoot(), end = range && !range.collapsed ? range.endContainer : null,
 				el = end && (end.nodeType === Node.ELEMENT_NODE ? end : end.parentElement),
 				line = el?.closest('div,p,li,h1,h2,h3,h4,h5,h6,pre');
 			if (line && line !== root && root.contains(line) && !line.contains(range.startContainer)) {
@@ -42,7 +41,16 @@
 		} catch (err) {
 			console.error('[modern-view] block selection fix:', err);
 		}
-		return modifyBlocks.call(this, modify, range);
+		return range;
+	};
+	const modifyBlocks = Squire.prototype.modifyBlocks;
+	Squire.prototype.modifyBlocks = function (modify, range) {
+		return modifyBlocks.call(this, modify, skipTouchedLine(this, range || this.getSelection()));
+	};
+	// alignment and text direction
+	const forEachBlock = Squire.prototype.forEachBlock;
+	Squire.prototype.forEachBlock = function (fn, mutates, range) {
+		return forEachBlock.call(this, fn, mutates, skipTouchedLine(this, range || this.getSelection()));
 	};
 
 	// 2.
