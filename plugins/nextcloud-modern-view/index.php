@@ -36,7 +36,7 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.14.3',
+		VERSION  = '0.14.4',
 		RELEASE  = '2026-12-20',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
@@ -44,8 +44,8 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		DESCRIPTION = 'Outlook-like mail view: one action bar with coloured icons, reply buttons in the message header, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window with alignment buttons and saved replies, narrow-window layouts, folder panel with favourites, tags and a folder menu, select all in a folder, coloured tag labels with their own settings page, tags on several messages, undo after moving, deleting or sending, scheduled sending with SnappyMail closed, attachment reminder, quick filters, text preview and hover buttons in the message list, settings pages in the same style, unsubscribe link';
 
 	const
-		CSS = ['symbols', 'sidebar', 'folders', 'folder-menu', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'header-actions', 'flag', 'tags', 'row-preview', 'row-actions', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'icon-colors', 'narrow', 'list-width', 'fullscreen', 'select-all', 'filter-menu', 'delete-ask', 'toast', 'filters', 'tag-settings', 'settings', 'settings-menu', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'saved-replies', 'send-later', 'editor-toolbar', 'editor-colors', 'editor-images'],
-		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'quick-filters', 'filter-menu', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'ask', 'toast', 'undo', 'undo-send', 'tag-prefs', 'tags', 'tag-labels', 'row-preview', 'row-actions', 'tag-settings', 'settings-look', 'sidebar', 'favorites', 'sidebar-tags', 'folder-menu', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'attach-reminder', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-align', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest', 'saved-replies-text', 'saved-replies', 'send-later-password', 'send-later'];
+		CSS = ['symbols', 'sidebar', 'folders', 'folder-menu', 'folder-window', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'header-actions', 'flag', 'tags', 'row-preview', 'row-actions', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'icon-colors', 'narrow', 'list-width', 'fullscreen', 'select-all', 'filter-menu', 'delete-ask', 'toast', 'filters', 'tag-settings', 'settings', 'settings-menu', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'saved-replies', 'send-later', 'editor-toolbar', 'editor-colors', 'editor-images'],
+		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'quick-filters', 'filter-menu', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'ask', 'toast', 'undo', 'undo-send', 'tag-prefs', 'tags', 'tag-labels', 'row-preview', 'row-actions', 'tag-settings', 'settings-look', 'sidebar', 'favorites', 'sidebar-tags', 'folder-menu', 'folder-window', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'attach-reminder', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-align', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest', 'saved-replies-text', 'saved-replies', 'send-later-password', 'send-later'];
 
 	public function Init() : void
 	{
@@ -64,6 +64,9 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addTemplate('templates/MailFolderList.html');
 		$this->addTemplate('templates/MailFolderListItem.html');
 		$this->addJsonHook('NcmvFavorites', 'DoFavorites');
+		// Rename or move a folder, new folder (js/folder-window.js)
+		$this->addTemplate('templates/PopupsFolder.html');
+		$this->addTemplate('templates/PopupsFolderCreate.html');
 		// Settings → Filters and its two popups (js/filters.js)
 		$this->addTemplate('templates/SettingsFilters.html');
 		$this->addTemplate('templates/PopupsSieveScript.html');

@@ -1,0 +1,68 @@
+<!--
+	Nextcloud Modern View: rename, move and set up a folder (replaces core's PopupsFolder).
+	Name first, then where it goes, with the result in words. System folders can't be renamed; they
+	only have the options. The Kolab and sharing (ACL) bindings are core's. Helpers: js/folder-window.js.
+-->
+<header>
+	<a href="#" class="close" data-bind="click: close">×</a>
+	<h3 data-bind="text: mvTitle"></h3>
+</header>
+<form id="folderform" class="modal-body mv-fw" autocomplete="off" spellcheck="false" data-bind="submit: mvSave">
+	<div data-bind="if: mayRename">
+		<label class="mv-fw-field">
+			<b data-bind="text: $root.mvT('GLOBAL/NAME')"></b>
+			<input name="folder" type="text" autofocus="" maxlength="200"
+				autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+				data-bind="textInput: name">
+		</label>
+		<label class="mv-fw-field">
+			<b data-bind="text: $root.mvT('MODERN_VIEW/FOLDER_INSIDE')"></b>
+			<select name="parent" data-bind="options: mvParents, value: parentFolder,
+				optionsText: 'name', optionsValue: 'id', optionsAfterRender: defaultOptionsAfterRender"></select>
+		</label>
+		<p class="mv-fw-problem" role="alert" data-bind="text: mvProblem"></p>
+		<p class="mv-fw-result" data-bind="text: mvResult"></p>
+	</div>
+	<p class="mv-fw-result" data-bind="text: mvFixed"></p>
+	<div data-bind="with: folder">
+		<!-- ko if: canBeSubscribed -->
+		<label class="mv-fw-option">
+			<input type="checkbox" name="subscribe" data-bind="checked: isSubscribed">
+			<span><b data-bind="text: $root.mvT('MODERN_VIEW/FOLDER_SHOW')"></b><small data-bind="text: $root.mvT('MODERN_VIEW/FOLDER_SHOW_HINT')"></small></span>
+		</label>
+		<!-- /ko -->
+		<!-- ko if: $root.displaySpecSetting() && canBeSelected() && isSubscribed() -->
+		<label class="mv-fw-option">
+			<input type="checkbox" name="checkable" data-bind="checked: checkable">
+			<span><b data-bind="text: $root.mvT('MODERN_VIEW/FOLDER_CHECK')"></b><small data-bind="text: $root.mvT('MODERN_VIEW/FOLDER_CHECK_HINT')"></small></span>
+		</label>
+		<!-- /ko -->
+		<!-- ko if: $root.showKolab -->
+		<label class="mv-fw-field">
+			<b>Kolab</b>
+			<select data-bind="options: $root.kolabTypeOptions, value: kolabType,
+				optionsText: 'name', optionsValue: 'id', optionsAfterRender: $root.defaultOptionsAfterRender"></select>
+		</label>
+		<!-- /ko -->
+	</div>
+	<div data-bind="if: ACLAllowed">
+		<details class="mv-fw-share">
+			<summary data-bind="text: $root.mvT('MODERN_VIEW/FOLDER_SHARING')"></summary>
+			<!-- ko foreach: folder()?.ACL -->
+			<div class="mv-fw-person">
+				<span data-bind="text: identifier"></span>
+				<button type="button" class="mv-btn" data-bind="visible: mine, click: $root.editACL, attr: { title: $root.mvT('MODERN_VIEW/FOLDER_RIGHTS_SEE') }"><i class="mi mi-visibility"></i></button>
+				<button type="button" class="mv-btn" data-bind="visible: !mine(), click: $root.editACL, attr: { title: $root.mvT('MODERN_VIEW/FOLDER_RIGHTS_EDIT') }"><i class="mi mi-edit"></i></button>
+				<button type="button" class="mv-btn mv-danger" data-bind="visible: !mine(), click: $root.deleteACL, attr: { title: $root.mvT('MODERN_VIEW/FOLDER_RIGHTS_REMOVE') }"><i class="mi mi-delete"></i></button>
+			</div>
+			<!-- /ko -->
+			<a href="#" class="mv-sbtn mv-sbtn-ghost" data-bind="visible: adminACL, click: mvAddPerson"><span class="mv-plus">+</span><span data-bind="text: $root.mvT('MODERN_VIEW/FOLDER_RIGHTS_ADD')"></span></a>
+		</details>
+	</div>
+	<p class="mv-fw-size" data-bind="text: mvContents"></p>
+</form>
+<footer class="mv-flt-footer">
+	<span class="mv-spacer"></span>
+	<a href="#" class="mv-sbtn" data-bind="click: close, text: mvT('GLOBAL/CANCEL')"></a>
+	<button class="mv-sbtn mv-sbtn-primary" form="folderform" data-bind="enable: mvCanSave, text: mvT('GLOBAL/SAVE')"></button>
+</footer>

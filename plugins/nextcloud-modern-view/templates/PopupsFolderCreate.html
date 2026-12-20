@@ -1,0 +1,32 @@
+<!--
+	Nextcloud Modern View: a new folder (replaces core's PopupsFolderCreate), same layout as
+	PopupsFolder.html. Core sends the form itself, so the field names must stay: folder, parent,
+	subscribe. Helpers: js/folder-window.js.
+-->
+<header>
+	<a href="#" class="close" data-bind="click: close">×</a>
+	<h3 data-bind="text: mvT('MODERN_VIEW/FOLDER_CREATE_TITLE')"></h3>
+</header>
+<form id="createfolderform" class="modal-body mv-fw" autocomplete="off" spellcheck="false" data-bind="submit: mvSave">
+	<label class="mv-fw-field">
+		<b data-bind="text: mvT('GLOBAL/NAME')"></b>
+		<input name="folder" type="text" autofocus="" maxlength="200" required=""
+			autocomplete="off" autocorrect="off" autocapitalize="off" data-bind="textInput: name">
+	</label>
+	<label class="mv-fw-field">
+		<b data-bind="text: mvT('MODERN_VIEW/FOLDER_INSIDE')"></b>
+		<select name="parent" data-bind="options: mvParents, value: parentFolder,
+			optionsText: 'name', optionsValue: 'id', optionsAfterRender: defaultOptionsAfterRender"></select>
+	</label>
+	<p class="mv-fw-problem" role="alert" data-bind="text: mvProblem"></p>
+	<p class="mv-fw-result" data-bind="text: mvResult"></p>
+	<label class="mv-fw-option">
+		<input type="checkbox" name="subscribe" value="1" data-bind="checked: subscribe">
+		<span><b data-bind="text: mvT('MODERN_VIEW/FOLDER_SHOW')"></b><small data-bind="text: mvT('MODERN_VIEW/FOLDER_SHOW_HINT')"></small></span>
+	</label>
+</form>
+<footer class="mv-flt-footer">
+	<span class="mv-spacer"></span>
+	<a href="#" class="mv-sbtn" data-bind="click: close, text: mvT('GLOBAL/CANCEL')"></a>
+	<button class="mv-sbtn mv-sbtn-primary" form="createfolderform" data-bind="enable: mvCanSave, text: mvT('POPUPS_CREATE_FOLDER/BUTTON_CREATE')"></button>
+</footer>

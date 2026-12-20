@@ -1,0 +1,123 @@
+/*
+ * Nextcloud Modern View: the windows to rename or move a folder and to make one (js/folder-window.js,
+ * templates/PopupsFolder.html, PopupsFolderCreate.html). Footer and buttons: filters.css, .mv-sbtn.
+ */
+#rl-app :is(#V-PopupsFolder, #V-PopupsFolderCreate) {
+	max-width: 440px;
+	border-radius: var(--border-radius-large, 10px);
+}
+#rl-app :is(#V-PopupsFolder, #V-PopupsFolderCreate) > header {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 18px 24px 6px;
+	border: 0;
+	background: transparent;
+}
+#rl-app :is(#V-PopupsFolder, #V-PopupsFolderCreate) > header h3 {
+	flex: 1;
+	min-width: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+#rl-app .mv-fw {
+	padding: 8px 24px 4px;
+	font-size: 14px;
+	line-height: 20px;
+}
+#rl-app .mv-fw p {
+	margin: 0 0 12px;
+	overflow-wrap: anywhere;
+}
+#rl-app .mv-fw p:empty {
+	display: none;
+}
+
+#rl-app .mv-fw-field {
+	display: block;
+	width: auto;
+	margin: 0 0 14px;
+	text-align: start;
+}
+#rl-app .mv-fw-field b {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+#rl-app .mv-fw-field :is(input, select) {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 36px;
+	margin: 0;
+	box-sizing: border-box;
+	font-size: 14px;
+}
+#rl-app .mv-fw .mv-fw-problem {
+	color: var(--color-error-text, #c42b1c);
+}
+#rl-app .mv-fw-result {
+	white-space: pre-line;
+	padding: 8px 12px;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-background-hover, #f5f5f5);
+}
+
+/* tick box, name of the option, what it does */
+#rl-app .mv-fw-option {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	width: auto;
+	margin: 0 0 12px;
+	text-align: start;
+	cursor: pointer;
+}
+#rl-app .mv-fw-option input {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	min-height: 0;
+	margin: 1px 0 0;
+	accent-color: var(--color-primary-element, #00679e);
+	cursor: pointer;
+}
+#rl-app .mv-fw-option b {
+	display: block;
+	font-weight: normal;
+}
+#rl-app .mv-fw-option small,
+#rl-app .mv-fw .mv-fw-size {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	line-height: 18px;
+}
+
+#rl-app .mv-fw-share {
+	margin: 0 0 12px;
+}
+#rl-app .mv-fw-share summary {
+	margin-bottom: 4px;
+	cursor: pointer;
+}
+#rl-app .mv-fw-person {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding-inline-start: 16px;
+}
+#rl-app .mv-fw-person span {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+#rl-app .mv-fw .mv-fw-size {
+	margin: 4px 0 0;
+}
+#rl-app :is(#V-PopupsFolder, #V-PopupsFolderCreate) .mv-sbtn {
+	text-decoration: none;
+}
