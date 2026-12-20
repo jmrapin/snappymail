@@ -1,0 +1,183 @@
+/*
+ * Nextcloud Modern View: "Send later" (js/send-later.js) and its app password window
+ * (js/send-later-password.js). The window with the times, the line on a scheduled message and the
+ * short notice are the send-later plugin's; it takes its colours from --fm-* when they are set.
+ */
+
+/* ── the clock beside Send: one button in two parts ─────────────────── */
+#rl-app #V-PopupsCompose .mv-cp-send:has(+ .mv-cp-later) {
+	margin-right: 0;
+	border-radius: 18px 0 0 18px;
+}
+#rl-app #V-PopupsCompose .mv-cp-later {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 36px;
+	margin: 0 6px 0 1px;
+	border-radius: 0 18px 18px 0;
+	background: var(--color-primary-element, #00679e);
+	color: var(--color-primary-element-text, #fff);
+}
+#rl-app #V-PopupsCompose .mv-cp-later:hover,
+#rl-app #V-PopupsCompose .mv-cp-later:focus-visible {
+	background: var(--color-primary-element-hover, #005a8a);
+}
+#rl-app #V-PopupsCompose .mv-cp-later.disabled {
+	opacity: .5;
+}
+
+/* ── the plugin's window, line and notice in Nextcloud's colours ────── */
+#V-PopupsSendLater,
+.send-later-note {
+	--fm-surface: var(--color-main-background, #fff);
+	--fm-surface-2: var(--color-background-hover, #f5f5f5);
+	--fm-line: var(--color-border, #ededed);
+	--fm-danger: var(--color-error-text, #c42b1c);
+	--fm-primary: var(--color-primary-element, #00679e);
+	--fm-primary-soft: var(--color-primary-element-light, #e5eff4);
+	color: var(--color-main-text, #222);
+}
+/* the server sends by itself: not "only while SnappyMail is open" but our own line;
+   the button is for an app password only */
+.mv-later-ready #V-PopupsSendLater .send-later-warning,
+:root:not(.mv-later-ready) .mv-later-foot,
+html:not(.mv-later-own) #rl-app .mv-later-foot button {
+	display: none;
+}
+.mv-later-foot {
+	margin: 12px 12px 0;
+	padding-top: 12px;
+	border-top: 1px solid var(--color-border, #ededed);
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	line-height: 18px;
+}
+.mv-later-foot p {
+	margin: 0 0 4px;
+}
+#rl-app #V-PopupsSendLater .send-later-custom .btn {
+	border: 0;
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-primary-element, #00679e);
+	color: var(--color-primary-element-text, #fff);
+	text-shadow: none;
+}
+#rl-app #V-PopupsSendLater .send-later-custom .btn:hover {
+	background: var(--color-primary-element-hover, #005a8a);
+}
+#rl-app #V-PopupsSendLater .mv-later-foot button {
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 4px 0;
+	border: 0 !important; /* the theme gives every dialog button a border, also !important */
+	background: none;
+	color: var(--color-main-text, #222);
+	font: inherit;
+	font-weight: normal;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* ── the app password window ────────────────────────────────────────── */
+#rl-app .mv-later-pass {
+	position: fixed;
+	inset: 0;
+	width: 440px;
+	max-width: calc(100% - 32px);
+	height: fit-content;
+	max-height: calc(100% - 32px);
+	margin: auto;
+	padding: 20px 24px;
+	overflow: auto;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: var(--border-radius-large, 12px);
+	background: var(--color-main-background, #fff);
+	color: var(--color-main-text, #222);
+	box-shadow: 0 4px 30px rgba(0, 0, 0, .3);
+	font-size: 14px;
+	line-height: 20px;
+	opacity: 1;
+	transform: none;
+	white-space: normal;
+}
+#rl-app .mv-later-pass::backdrop {
+	background: rgba(0, 0, 0, .4);
+}
+#rl-app .mv-later-pass form {
+	margin: 0;
+}
+#rl-app .mv-later-pass h3 {
+	margin: 0 0 10px;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+#rl-app .mv-later-pass p {
+	margin: 0 0 10px;
+}
+#rl-app .mv-later-why {
+	overflow-wrap: anywhere;
+}
+#rl-app .mv-later-pass ol {
+	margin: 0 0 8px;
+	padding-inline-start: 22px;
+	list-style: decimal;
+}
+#rl-app .mv-later-pass li {
+	margin: 0 0 2px;
+}
+#rl-app .mv-later-pass input {
+	width: 100%;
+	height: 36px;
+	margin: 0 0 8px;
+	box-sizing: border-box;
+}
+#rl-app .mv-later-problem {
+	color: var(--color-error-text, #c42b1c);
+}
+#rl-app .mv-later-problem:empty {
+	display: none;
+}
+#rl-app .mv-later-pass .mv-later-stored {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	line-height: 18px;
+}
+#rl-app .mv-later-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 16px;
+}
+#rl-app .mv-later-buttons button {
+	height: 36px;
+	min-height: 0;
+	margin: 0;
+	padding: 0 16px;
+	border: 1px solid var(--color-border-dark, #dbdbdb);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background, #fff);
+	color: var(--color-main-text, #222);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+#rl-app .mv-later-buttons button:hover {
+	background: var(--color-background-hover, #f5f5f5);
+}
+#rl-app .mv-later-buttons button[type="submit"] {
+	border-color: var(--color-primary-element, #00679e);
+	background: var(--color-primary-element, #00679e);
+	color: var(--color-primary-element-text, #fff);
+}
+#rl-app .mv-later-buttons button[type="submit"]:hover {
+	background: var(--color-primary-element-hover, #005a8a);
+}
+#rl-app .mv-later-buttons button:disabled {
+	opacity: .5;
+	cursor: default;
+}

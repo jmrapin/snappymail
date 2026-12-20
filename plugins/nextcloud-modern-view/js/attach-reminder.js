@@ -1,9 +1,10 @@
 /**
  * Nextcloud Modern View: "Did you forget the attachment?" when a message says there is one.
  *
- * Runs before core's sendCommand (the Send button and Ctrl+Enter). Only the user's own text counts:
- * quoted and forwarded messages and the signature ("this email and any attachments …") are left
- * out. The words are in langs/*.json (ATTACH_WORDS), so a translation can bring its own.
+ * Runs before core's sendCommand (the Send button and Ctrl+Enter) and before "Send later"
+ * (js/send-later.js). Only the user's own text counts: quoted and forwarded messages and the signature
+ * ("this email and any attachments …") are left out. The words are in langs/*.json (ATTACH_WORDS), so
+ * a translation can bring its own.
  */
 (rl => {
 	if (!rl) {
@@ -75,21 +76,24 @@
 		return picture ? '' : (subject + ' \n ' + text).match(words())?.[0] || '';
 	}, '');
 
+	// runs send(), after a question when an attachment seems to be missing
+	const remind = NcModernView.attachReminder = (view, send) => {
+		const word = missing(view);
+		return word ? NcModernView.ask({
+			title: t('ATTACH_TITLE'),
+			text: t('ATTACH_TEXT', { WORD: squeeze(word) }),
+			yes: t('ATTACH_SEND'),
+			no: t('ATTACH_BACK'),
+			onYes: send
+		}) : send();
+	};
+
 	NcModernView.onView('PopupsCompose', view => {
 		const send = view.sendCommand;
 		if (!send || send.mvWrapped) {
 			return;
 		}
-		view.sendCommand = (...args) => {
-			const word = missing(view);
-			return word ? NcModernView.ask({
-				title: t('ATTACH_TITLE'),
-				text: t('ATTACH_TEXT', { WORD: squeeze(word) }),
-				yes: t('ATTACH_SEND'),
-				no: t('ATTACH_BACK'),
-				onYes: () => send(...args)
-			}) : send(...args);
-		};
+		view.sendCommand = (...args) => remind(view, () => send(...args));
 		view.sendCommand.canExecute = send.canExecute;
 		view.sendCommand.mvWrapped = true;
 	});

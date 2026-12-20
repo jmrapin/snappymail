@@ -68,6 +68,7 @@ class Application extends App implements IBootstrap
 		$context->registerEventListener(AccessTokenUpdatedEvent::class, AccessTokenUpdatedListener::class);
 
 		$context->registerDashboardWidget(\OCA\SnappyMail\Dashboard\UnreadMailWidget::class);
+		$context->registerNotifierService(\OCA\SnappyMail\Notification\Notifier::class);
 	}
 
 	public function boot(IBootContext $context): void
