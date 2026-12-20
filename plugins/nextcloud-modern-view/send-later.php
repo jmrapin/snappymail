@@ -65,7 +65,11 @@ trait NcmvSendLater
 			try {
 				\SendLater::pending($sEmail) && $this->sendLaterMailbox($sEmail);
 			} catch (\Throwable $oException) {
-				\error_log("[modern-view] send later, {$sEmail}: {$oException->getMessage()}");
+				// error_log() goes nowhere in a background job
+				\OCP\Server::get(\Psr\Log\LoggerInterface::class)->error(
+					"Send later, {$sEmail}: {$oException->getMessage()}",
+					['app' => 'snappymail', 'exception' => $oException]
+				);
 			}
 		}
 	}

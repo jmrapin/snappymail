@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/send-later-plugins.php';
+
 use SnappyMail\SensitiveString;
 
 /**
@@ -153,7 +155,7 @@ class NcmvSendLaterPassword
 		$oActions = \RainLoop\Api::Actions();
 		$oImap = new \MailSo\Imap\ImapClient;
 		$oImap->SetLogger($oActions->Logger());
-		$oAccount->ImapConnectAndLogin($oActions->Plugins(), $oImap, $oActions->Config());
+		$oAccount->ImapConnectAndLogin(new NcmvSendLaterPlugins($oActions), $oImap, $oActions->Config());
 		return $oImap;
 	}
 
@@ -162,7 +164,7 @@ class NcmvSendLaterPassword
 		$oActions = \RainLoop\Api::Actions();
 		$oSmtp = new \MailSo\Smtp\SmtpClient;
 		$oSmtp->SetLogger($oActions->Logger());
-		$oAccount->SmtpConnectAndLogin($oActions->Plugins(), $oSmtp);
+		$oAccount->SmtpConnectAndLogin(new NcmvSendLaterPlugins($oActions), $oSmtp);
 		return $oSmtp;
 	}
 
