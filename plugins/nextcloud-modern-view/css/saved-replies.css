@@ -2,7 +2,7 @@
  * Nextcloud Modern View: the "Saved replies" menu of the compose window (js/saved-replies.js).
  * Frame, search box and rows are the Move menu's (move-menu.css).
  */
-.mv-replies {
+.mv-saved-replies {
 	position: absolute;
 	z-index: 1100;
 	width: 320px;
@@ -10,29 +10,29 @@
 	outline: none;
 	white-space: normal;
 }
-.mv-replies [hidden] {
+.mv-saved-replies [hidden] {
 	display: none;
 }
-.mv-reply > span {
+.mv-saved-reply > span {
 	display: flex;
 	flex-direction: column;
 	line-height: 18px;
 }
-.mv-reply b,
-.mv-reply small {
+.mv-saved-reply b,
+.mv-saved-reply small {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-.mv-reply span b {
+.mv-saved-reply span b {
 	font-weight: 600;
 }
-.mv-reply small {
+.mv-saved-reply small {
 	color: var(--color-text-maxcontrast, #6b6b6b);
 	font-size: 13px;
 }
 /* the bin only on the row in use, where there is a mouse */
 @media (hover: hover) {
-	.mv-reply:not(:hover):not(:focus-visible) .mv-move-act {
+	.mv-saved-reply:not(:hover):not(:focus-visible) .mv-move-act {
 		visibility: hidden;
 	}
 }
@@ -52,7 +52,7 @@
 	overflow-wrap: anywhere;
 }
 
-#rl-app .mv-replies button {
+#rl-app .mv-saved-replies button {
 	height: 32px;
 	min-height: 0;
 	margin: 0;
@@ -65,16 +65,16 @@
 	font-weight: 600;
 	cursor: pointer;
 }
-#rl-app .mv-replies button:hover {
+#rl-app .mv-saved-replies button:hover {
 	background: var(--color-background-hover, #f5f5f5);
 }
-#rl-app .mv-replies button[type="submit"],
-#rl-app .mv-replies .mv-reply-yes {
+#rl-app .mv-saved-replies button[type="submit"],
+#rl-app .mv-saved-replies .mv-reply-yes {
 	border-color: var(--color-primary-element, #00679e);
 	background: var(--color-primary-element, #00679e);
 	color: var(--color-primary-element-text, #fff);
 }
-#rl-app .mv-replies .mv-reply-add {
+#rl-app .mv-saved-replies .mv-reply-add {
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -92,7 +92,7 @@
 }
 
 /* the form takes the list's place */
-.mv-replies form {
+.mv-saved-replies form {
 	display: none;
 	margin: 0;
 	padding: 6px;
@@ -100,10 +100,10 @@
 .mv-reply-saving form {
 	display: block;
 }
-#rl-app .mv-replies.mv-reply-saving > :not(form) {
+#rl-app .mv-saved-replies.mv-reply-saving > :not(form) {
 	display: none;
 }
-#rl-app .mv-replies form input {
+#rl-app .mv-saved-replies form input {
 	width: 100%;
 	height: 34px;
 	margin: 0;

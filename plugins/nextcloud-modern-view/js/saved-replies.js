@@ -76,7 +76,7 @@
 		if (asking === reply.name) {
 			return askRow(reply);
 		}
-		const row = el(`<a href="#" class="mv-move-item mv-reply"><span><b></b><small></small></span>
+		const row = el(`<a href="#" class="mv-move-item mv-saved-reply"><span><b></b><small></small></span>
 			<b class="mv-move-act"><i class="mi mi-delete"></i></b></a>`),
 			bin = row.querySelector('.mv-move-act');
 		row.querySelector('span b').textContent = reply.name;
@@ -159,12 +159,12 @@
 			menu.classList.contains('mv-reply-saving') ? showForm(false) : close();
 		} else if ('Enter' === e.key && e.target === search) {
 			e.preventDefault();
-			list.querySelector('.mv-reply')?.click();
+			list.querySelector('.mv-saved-reply')?.click();
 		}
 	};
 
 	const build = host => {
-		menu = el(`<div class="mv-move-menu mv-replies" tabindex="-1">
+		menu = el(`<div class="mv-move-menu mv-saved-replies" tabindex="-1">
 			<label class="mv-move-search"><i class="mi mi-search"></i><input type="search" autocomplete="off"></label>
 			<div class="mv-move-list"></div>
 			<button type="button" class="mv-reply-add"><i class="mi mi-add"></i><span></span></button>
