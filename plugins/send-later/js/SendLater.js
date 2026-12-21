@@ -12,7 +12,8 @@
 		localInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`,
 		lang = () => document.documentElement.lang || undefined,
 		longWhen = date => new Intl.DateTimeFormat(lang(),
-			{ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(date),
+			{ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+				timeZoneName: 'short' }).format(date),
 		t = (key, params) => rl.i18n('SEND_LATER/' + key, params),
 		request = (action, params, timeout) => new Promise((resolve, reject) => rl.pluginRemoteRequest((iError, oData) => {
 			const result = oData?.Result;
