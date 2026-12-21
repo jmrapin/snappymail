@@ -4,8 +4,9 @@
  *
  * It opens by itself once, a moment after the mailbox shows, when there is a release the user hasn't
  * seen, and then only with the releases they haven't seen. Both entries in the account menu (top
- * right) open it again, with everything. "Seen" is kept per browser (SEEN_KEY): a second computer
- * shows it once too, which is fine for news. The popup class is core's (rl.pluginPopupView), as in
+ * right) open it again, with everything. "Seen" (the date of the newest release shown) is kept with
+ * the mail account on the server (guide.php), so it opens once per user, not once per browser.
+ * When the server can't be asked, it doesn't open by itself. The popup class is core's (rl.pluginPopupView), as in
  * the send-later plugin; the account menu template is patched before it is bound, as in js/account.js.
  */
 (rl => {
@@ -13,37 +14,25 @@
 		return;
 	}
 
-	const SEEN_KEY = 'mvGuideSeen',
-		AUTO_DELAY_MS = 1500,
+	const AUTO_DELAY_MS = 1500,
 		t = key => NcModernView.t(key),
 		safe = NcModernView.safe,
 		content = NcModernView.guideContent,
 		latest = content.releases[0]?.date || '';
 
-	const seen = () => {
-		try {
-			return localStorage.getItem(SEEN_KEY) || '';
-		} catch {
-			return latest; // no storage: never open by itself
-		}
-	};
-	const markSeen = () => {
-		try {
-			localStorage.setItem(SEEN_KEY, latest);
-		} catch {
-			// nothing to keep it in: it opens by itself only when storage works
-		}
-	};
+	// answers the date kept on the server, after saving "seen" when given; null when it failed
+	const askSeen = (seen, done) => rl.pluginRemoteRequest(safe('guide seen', (error, data) =>
+		done?.(error || 'string' !== typeof data?.Result ? null : data.Result)), 'NcmvGuideSeen', seen ? { seen } : {});
 
 	const topicOn = key => {
 		const needs = content.topics.find(topic => topic.key === key)?.needs;
 		return !needs || undefined !== rl.pluginSettingsGet(needs[0], needs[1]);
 	};
 
-	const releases = onlyUnseen => {
-		const after = onlyUnseen ? seen() : '',
-			when = new Intl.DateTimeFormat(document.documentElement.lang || undefined,
-				{ day: 'numeric', month: 'long', year: 'numeric' });
+	// after: only the releases newer than that date ('' for all)
+	const releases = after => {
+		const when = new Intl.DateTimeFormat(document.documentElement.lang || undefined,
+			{ day: 'numeric', month: 'long', year: 'numeric' });
 		return content.releases.filter(release => release.date > after).map(release => ({
 			when: when.format(new Date(release.date + 'T12:00:00')),
 			items: release.items.filter(([topic]) => !topic || topicOn(topic)).map(([topic, news]) => ({
@@ -86,11 +75,11 @@
 			return 'help' === this.tab();
 		}
 
-		onShow(tab, topic, onlyUnseen) {
-			this.releases(releases(onlyUnseen));
+		onShow(tab, topic, after) {
+			this.releases(releases(after || ''));
 			this.topics(topics());
 			this.tab(tab || 'new');
-			markSeen();
+			askSeen(latest);
 			topic && this.goTo(topic);
 		}
 
@@ -105,7 +94,7 @@
 		}
 	}
 
-	const open = safe('guide open', (tab, onlyUnseen) => NcmvGuidePopupView.showModal([tab, null, onlyUnseen]));
+	const open = safe('guide open', (tab, after) => NcmvGuidePopupView.showModal([tab, null, after]));
 
 	const menu = document.getElementById('SystemDropDown')?.content
 		.querySelector('[data-bind*="settingsHelp"]')?.closest('li');
@@ -116,15 +105,16 @@
 			+ ' data-icon="✨" data-i18n="MODERN_VIEW/GUIDE_TAB_NEW"></a></li>')
 	);
 	NcModernView.onView('SystemDropDown', view => {
-		view.mvGuideNew = () => open('new', false);
-		view.mvGuideHelp = () => open('help', false);
+		view.mvGuideNew = () => open('new');
+		view.mvGuideHelp = () => open('help');
 	});
 
 	let checked = false;
 	NcModernView.onBuild('MailMessageList', () => {
 		if (!checked) {
 			checked = true;
-			latest && seen() < latest && setTimeout(() => open('new', true), AUTO_DELAY_MS);
+			latest && askSeen('', seen => null !== seen && seen < latest
+				&& setTimeout(() => open('new', seen), AUTO_DELAY_MS));
 		}
 	});
 

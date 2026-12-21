@@ -7,6 +7,7 @@ require_once __DIR__ . '/undo-send.php';
 require_once __DIR__ . '/saved-replies.php';
 require_once __DIR__ . '/send-later.php';
 require_once __DIR__ . '/tag-manage.php';
+require_once __DIR__ . '/guide.php';
 
 /**
  * Modern message view for SnappyMail in Nextcloud (fork-only plugin).
@@ -31,12 +32,13 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 	use NcmvSavedReplies;
 	use NcmvSendLater;
 	use NcmvTagManage;
+	use NcmvGuide;
 
 	const
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.15.0',
+		VERSION  = '0.15.1',
 		RELEASE  = '2026-12-22',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
@@ -73,6 +75,7 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addTemplate('templates/PopupsFilter.html');
 		// What's new and the user guide (js/guide.js)
 		$this->addTemplate('templates/PopupsNcmvGuide.html');
+		$this->addJsonHook('NcmvGuideSeen', 'DoGuideSeen');
 		// Settings → Tags (js/tag-settings.js, tag-manage.php)
 		$this->addTemplate('templates/SettingsMvTags.html');
 		$this->addJsonHook('NcmvTags', 'DoTags');
