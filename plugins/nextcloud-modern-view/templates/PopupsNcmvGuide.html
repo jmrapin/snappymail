@@ -1,0 +1,39 @@
+<header class="mv-guide-head">
+	<h3 data-bind="text: txt.title"></h3>
+	<a href="#" class="close" data-bind="click: close">×</a>
+</header>
+<nav class="mv-guide-tabs">
+	<a href="#" data-bind="click: showNew, css: { active: isNew() }, text: txt.news"></a>
+	<a href="#" data-bind="click: showHelp, css: { active: isHelp() }, text: txt.help"></a>
+</nav>
+<div class="modal-body mv-guide">
+	<div data-bind="visible: isNew(), foreach: releases">
+		<section class="mv-guide-release">
+			<h4 data-bind="text: when"></h4>
+			<!-- ko foreach: items -->
+			<div class="mv-guide-item">
+				<i data-bind="css: icon"></i>
+				<div>
+					<b data-bind="text: title"></b>
+					<span data-bind="text: text"></span>
+					<a href="#" data-bind="visible: topic, click: $root.openTopic, text: $root.txt.how"></a>
+				</div>
+			</div>
+			<!-- /ko -->
+		</section>
+	</div>
+	<p class="mv-guide-more" data-bind="visible: isNew()">
+		<a href="#" data-bind="click: showHelp, text: txt.more"></a>
+	</p>
+	<div data-bind="visible: isHelp(), foreach: topics">
+		<details class="mv-guide-topic" data-bind="attr: { id: id }">
+			<summary><i data-bind="css: icon"></i><span data-bind="text: title"></span></summary>
+			<ul data-bind="foreach: steps">
+				<li data-bind="text: $data"></li>
+			</ul>
+		</details>
+	</div>
+</div>
+<footer class="mv-guide-foot">
+	<button type="button" class="btn btn-primary" data-bind="click: close, text: txt.ok"></button>
+</footer>

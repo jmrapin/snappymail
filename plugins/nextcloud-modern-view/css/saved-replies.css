@@ -132,3 +132,29 @@
 	justify-content: flex-end;
 	gap: 8px;
 }
+/* placeholders under the list (js/reply-placeholders.js) */
+.mv-reply-fields {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	margin-top: 6px;
+	padding: 8px 4px 2px;
+	border-top: 1px solid var(--color-border, #ededed);
+	font-size: 12px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+.mv-reply-fields span {
+	flex-basis: 100%;
+}
+#rl-app .mv-reply-fields .mv-reply-field {
+	padding: 1px 6px;
+	border: 1px solid var(--color-border-dark, #dbdbdb);
+	border-radius: var(--border-radius-element, 8px);
+	color: var(--color-main-text, #222);
+	text-decoration: none;
+	white-space: nowrap;
+}
+#rl-app .mv-reply-fields .mv-reply-field:hover {
+	background: var(--color-background-hover, #f5f5f5);
+}

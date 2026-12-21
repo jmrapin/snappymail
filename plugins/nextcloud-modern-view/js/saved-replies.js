@@ -4,6 +4,8 @@
  * A toolbar button opens a menu: search, the saved texts (a click inserts one at the cursor, the bin
  * deletes it after a question in the row) and "Save as a reply", which keeps the selected text or all
  * the user wrote under a name. The same name again replaces the text; that is how one is changed.
+ * Placeholders such as {first name} are filled in on insert, and offered under the list:
+ * js/reply-placeholders.js.
  * Text in and out of the editor: js/saved-replies-text.js. Stored on the server: saved-replies.php.
  * The button goes into the toolbar js/compose.js made, so this file loads after it. The menu's look
  * is the Move menu's (css/move-menu.css) plus css/saved-replies.css.
@@ -18,6 +20,7 @@
 		t = (key, values) => NcModernView.t(key, values),
 		safe = NcModernView.safe,
 		text = NcModernView.replyText,
+		fields = NcModernView.replyFields,
 		el = html => Element.fromHTML(html),
 		same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -48,7 +51,14 @@
 	const insert = reply => {
 		const ui = text.editor(view);
 		close();
-		ui && text.insert(ui, reply.html);
+		ui && text.insert(ui, fields.fill(reply.html, view));
+	};
+
+	// a placeholder goes into the text as it is, to be saved with it
+	const insertField = token => {
+		const ui = text.editor(view);
+		close();
+		ui && text.insert(ui, NcModernView.esc(token));
 	};
 
 	const remove = reply => request('NcmvReplyDelete', { name: reply.name }, ok => {
@@ -188,6 +198,7 @@
 		form.addEventListener('submit', safe('save reply', submit));
 		form.querySelector('.mv-reply-buttons [type="button"]').addEventListener('click', () => showForm(false));
 		menu.querySelector('.mv-reply-add').addEventListener('click', startSaving);
+		form.before(fields.bar(t('REPLY_FIELDS'), insertField));
 		menu.addEventListener('keydown', onKey);
 		document.addEventListener('mousedown', e =>
 			menu.contains(e.target) || button.contains(e.target) || close());
