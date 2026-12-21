@@ -22,7 +22,7 @@
 
 	// answers the date kept on the server, after saving "seen" when given; null when it failed
 	const askSeen = (seen, done) => rl.pluginRemoteRequest(safe('guide seen', (error, data) =>
-		done?.(error || 'string' !== typeof data?.Result ? null : data.Result)), 'NcmvGuideSeen', seen ? { seen } : {});
+		done?.(error || 'string' !== typeof data?.Result?.seen ? null : data.Result.seen)), 'NcmvGuideSeen', seen ? { seen } : {});
 
 	const topicOn = key => {
 		const needs = content.topics.find(topic => topic.key === key)?.needs;

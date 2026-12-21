@@ -22,6 +22,7 @@ trait NcmvGuide
 				$sKept = $sSeen;
 			}
 		}
-		return $this->jsonResponse(__FUNCTION__, $sKept);
+		// an object: core takes an empty Result (nothing seen yet) for a failed request
+		return $this->jsonResponse(__FUNCTION__, ['seen' => $sKept]);
 	}
 }
