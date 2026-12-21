@@ -1,0 +1,8 @@
+/*
+ * Nextcloud Modern View: the HTML editor toolbar's "More" menu (js/editor-more.js). Its panel and
+ * rows are the Move menu's (css/move-menu.css); this only sizes it to its few short items.
+ */
+.mv-move-menu.mv-editor-more {
+	width: auto;
+	min-width: 180px;
+}
