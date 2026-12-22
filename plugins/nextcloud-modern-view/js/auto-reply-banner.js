@@ -1,7 +1,8 @@
 /**
- * Nextcloud Modern View: "Automatic replies are on · Turn off" over the mail list, as in Outlook
- * (css/auto-reply.css). The settings page (js/auto-reply.js) keeps NcModernView.autoReply up to
- * date; at page load it comes with the page (index.php, FilterAppDataPluginSection).
+ * Nextcloud Modern View: a small "Automatic replies are on" line over the mail list while replies go
+ * out, and only then: not before a time period starts (css/auto-reply.css). The settings page
+ * (js/auto-reply.js) keeps NcModernView.autoReply up to date; at page load it comes with the page
+ * (index.php, FilterAppDataPluginSection).
  *
  * Core's MailMessageList template is patched before it is bound, as in js/filter-menu.js.
  */
@@ -11,7 +12,6 @@
 	}
 
 	const
-		t = (key, values) => NcModernView.t(key, values),
 		saved = rl.pluginSettingsGet('nextcloud-modern-view', 'autoReply'),
 		state = ko.observable(saved && 'object' === typeof saved ? saved : {}),
 		// minutes are enough: the banner checks the start and end of a time period once a minute
@@ -38,31 +38,13 @@
 
 	desc.before(Element.fromHTML(`<div class="mv-away-bar" role="status" data-bind="visible: mvAwayOn">
 		<i class="mi mi-reply"></i><span data-bind="text: mvAwayText"></span>
-		<a href="#" data-bind="click: mvAwayOff, text: mvAwayOffText, css: { 'mv-busy': mvAwayBusy }"></a>
 	</div>`));
 
 	setInterval(() => now(Date.now()), 60000);
 
 	NcModernView.onView('MailMessageList', view => {
-		view.mvAwayBusy = ko.observable(false);
-		view.mvAwayOn = NcModernView.computed('auto reply on', () => !!phase(state()), false);
-		view.mvAwayText = NcModernView.computed('auto reply text', () => {
-			const reply = state(), times = reply?.period && { START: when(reply.start), END: when(reply.end) };
-			return !times ? t('AWAY_ON') : t('later' === phase(reply) ? 'AWAY_LATER' : 'AWAY_ON_UNTIL', times);
-		}, '');
-		view.mvAwayOffText = t('AWAY_TURN_OFF');
-		view.mvAwayOff = NcModernView.safe('auto reply off', () => {
-			if (view.mvAwayBusy()) {
-				return false;
-			}
-			view.mvAwayBusy(true);
-			rl.pluginRemoteRequest(NcModernView.safe('auto reply off done', (error, data) => {
-				view.mvAwayBusy(false);
-				const reply = error ? null : data?.Result?.reply;
-				reply ? state(reply) : alert(t('AWAY_NOT_SAVED'));
-			}), 'NcmvAutoReply', { off: 1 });
-			return false;
-		}, false);
+		view.mvAwayOn = NcModernView.computed('auto reply on', () => 'on' === phase(state()), false);
+		view.mvAwayText = NcModernView.t('AWAY_ON');
 	});
 
 })(window.rl);

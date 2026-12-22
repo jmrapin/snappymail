@@ -20,19 +20,15 @@ trait NcmvAutoReply
 	private static int $iReplyMaxText = 4000;
 
 	/**
-	 * Without "save" or "off" it only answers. With "save" it keeps the new choices and writes them to
-	 * the mail server, "off" (the banner over the mail list) turns replies off and keeps the rest;
-	 * with "activate" it also makes core's script the one that runs.
+	 * Without "save" it only answers. With "save" it keeps the new choices and writes them to the
+	 * mail server; with "activate" it also makes core's script the one that runs.
 	 */
 	public function DoAutoReply() : array
 	{
 		$aSettings = $this->autoReplySettings();
 		$aState = $this->sieveState();
-		$bSave = !empty($this->jsonParam('save', 0));
-		if ($bSave || !empty($this->jsonParam('off', 0))) {
-			$aSettings = $bSave
-				? static::validReply($this->jsonParam('reply', []), $aState)
-				: \array_merge($aSettings, ['on' => false]);
+		if (!empty($this->jsonParam('save', 0))) {
+			$aSettings = static::validReply($this->jsonParam('reply', []), $aState);
 			if (!$this->saveUserSettings(['autoReply' => $aSettings])) {
 				throw new \RainLoop\Exceptions\ClientException(\RainLoop\Notifications::UnknownError);
 			}

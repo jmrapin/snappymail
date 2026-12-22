@@ -9,23 +9,16 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px 10px;
-	padding: 8px 12px;
-	border-bottom: 1px solid var(--color-border, #ededed);
+	gap: 6px;
+	padding: 3px 12px;
 	background: var(--color-primary-element-light, #e5eff4);
 	color: var(--color-main-text, #222);
-	font-size: 13px;
+	font-size: 12px;
 }
 #rl-app .mv-away-bar .mi {
+	width: 14px;
+	height: 14px;
 	color: var(--nc-color-primary-element, #00679e);
-}
-#rl-app .mv-away-bar a {
-	font-weight: 600;
-	text-decoration: underline;
-}
-#rl-app .mv-away-bar a.mv-busy {
-	opacity: .5;
-	pointer-events: none;
 }
 
 /* ── settings page ──────────────────────────────────────────────────── */

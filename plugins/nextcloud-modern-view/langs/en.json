@@ -273,11 +273,8 @@
 		"AWAY_SAVED_OFF": "Saved. Automatic replies are off.",
 		"AWAY_NOT_SAVED": "The automatic replies could not be saved.",
 		"AWAY_ON": "Automatic replies are on.",
-		"AWAY_ON_UNTIL": "Automatic replies are on until %END%.",
-		"AWAY_TURN_OFF": "Turn off",
 		"GUIDE_AWAY": "Automatic replies",
-		"GUIDE_AWAY_HOW": "Settings → Automatic replies: switch them on, write your message and click Save.\nTick “Send replies only during a time period” and choose the start and end; outside that time no replies are sent, so you can set it up before you leave.\nUntick “Also send replies to people outside …” to answer only people from your own organisation.\nThe mail server sends the replies, also when the Email app is closed. Each person gets at most one reply a week, and mailing lists get none.\nWhile replies are on, a line over the mail list says so. Click Turn off there when you are back.",
-		"AWAY_LATER": "Automatic replies are set for %START% to %END%.",
+		"GUIDE_AWAY_HOW": "Settings → Automatic replies: switch them on, write your message and click Save.\nTick “Send replies only during a time period” and choose the start and end; outside that time no replies are sent, so you can set it up before you leave.\nUntick “Also send replies to people outside …” to answer only people from your own organisation.\nThe mail server sends the replies, also when the Email app is closed. Each person gets at most one reply a week, and mailing lists get none.\nWhile replies are being sent, a small line over the mail list says so. When you are back, switch them off in Settings → Automatic replies.",
 		"AWAY_SAVED_LATER": "Saved. Automatic replies start on %START%."
 	}
 }
