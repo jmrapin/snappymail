@@ -9,15 +9,15 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px;
-	padding: 3px 12px;
+	gap: 8px;
+	padding: 5px 12px;
 	background: var(--color-primary-element-light, #e5eff4);
 	color: var(--color-main-text, #222);
-	font-size: 12px;
+	font-size: 14px;
 }
 #rl-app .mv-away-bar .mi {
-	width: 14px;
-	height: 14px;
+	width: 16px;
+	height: 16px;
 	color: var(--nc-color-primary-element, #00679e);
 }
 
