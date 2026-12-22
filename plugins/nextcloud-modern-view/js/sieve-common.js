@@ -26,7 +26,11 @@
 	 * Core's Settings → Filters calls rl.loadScript for sieve.js each time it is built, and
 	 * rl.loadScript adds a <script> every time. A second run would replace window.Sieve (and build
 	 * a second script popup), so sieve.js is loaded once, by whichever asks first.
+	 * Its URL carries the app version only, and the server lets browsers keep static files for six
+	 * months without asking again: after a fork fix in dev/Sieve, raise SIEVE_REV so browsers fetch
+	 * the new file (the query part doesn't change which file the server sends).
 	 */
+	const SIEVE_REV = 'a18c33876';
 	const loadScript = rl.loadScript;
 	if (loadScript && !loadScript.mvWrapped) {
 		const once = new Map();
@@ -34,6 +38,7 @@
 			if (!String(src).includes('/sieve.')) {
 				return loadScript(src, integrity);
 			}
+			src += (String(src).includes('?') ? '&' : '?') + 'mvs=' + SIEVE_REV;
 			once.has(src) || once.set(src, loadScript(src, integrity).catch(error => {
 				once.delete(src);
 				throw error;
