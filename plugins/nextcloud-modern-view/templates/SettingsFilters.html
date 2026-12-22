@@ -9,10 +9,17 @@
 		<h2 data-i18n="SETTINGS_LABELS/FILTERS"></h2>
 		<i class="icon-spinner" data-bind="visible: mvBusy"></i>
 	</div>
-	<p class="mv-flt-intro" data-bind="text: mvT('MODERN_VIEW/FILTERS_INTRO')"></p>
+	<p class="mv-flt-intro" data-bind="hidden: mvEditing, text: mvT('MODERN_VIEW/FILTERS_INTRO')"></p>
 
 	<div class="alert alert-error g-ui-user-select-none" data-bind="visible: serverError, text: serverErrorDesc" data-icon="⚠"></div>
 
+	<!-- the rule editor, in place of the list (js/rules-page.js moves core's rule window here) -->
+	<div class="mv-rule-inline" data-bind="visible: mvEditing">
+		<a href="#" class="mv-sbtn mv-rule-back" data-bind="click: mvBackToList"><i class="mi mi-arrow-back"></i><span data-bind="text: mvT('MODERN_VIEW/RULES_BACK')"></span></a>
+		<div class="mv-rule-place"></div>
+	</div>
+
+	<div data-bind="hidden: mvEditing">
 	<div class="mv-rules-warn" data-bind="visible: mvOther">
 		<i class="mi mi-report"></i>
 		<span data-bind="text: mvOtherText"></span>
@@ -52,4 +59,5 @@
 	<p class="mv-rules-more">
 		<a href="#" data-bind="click: mvOpenSieve, text: mvT('MODERN_VIEW/RULES_SIEVE_LINK')"></a>
 	</p>
+	</div>
 </div>

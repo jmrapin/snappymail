@@ -71,13 +71,34 @@
 		view.mvScript.subscribe(watch);
 		watch(view.mvScript());
 
+		view.mvEditing = ko.observable(false);
+
+		// as Outlook: the rule editor takes the list's place; core's rule window opens, its content
+		// moves into the page and the empty dialog closes (js/filters.js)
+		const inline = popup => {
+			const place = view.viewModelDom?.querySelector('.mv-rule-place');
+			if (!place || !popup.mvParts) {
+				return;
+			}
+			place.append(...popup.mvParts);
+			popup.mvCloseDialog();
+			popup.mvInline = () => view.mvEditing(false);
+			view.mvEditing(true);
+			place.closest('.mv-rules-page')?.scrollIntoView({ block: 'start' });
+		};
+
 		const openRule = async (rule, filter) => {
 			const script = view.mvScript() || await sieve.rulesScript();
 			const popup = filter ? await sieve.editRule(script, filter) : await sieve.newRule(script);
+			if (!popup) {
+				return;
+			}
+			inline(popup);
 			// the rule window's button saves at once here
-			popup?.mvDirect(true);
-			rule && popup?.filter() && NcModernView.fillRule(popup.filter(), rule);
+			popup.mvDirect(true);
+			rule && popup.filter() && NcModernView.fillRule(popup.filter(), rule);
 		};
+		view.mvBackToList = handler('rules back', () => NcModernView.rulePopup?.close());
 
 		view.mvAddRule = handler('rules add', () => openRule().catch(fail));
 		view.mvEditRule = handler('rules edit', filter => openRule(null, filter).catch(fail));

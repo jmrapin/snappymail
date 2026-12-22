@@ -61,8 +61,47 @@
 		// js/create-rule.js fills this window in; ko.dataFor() on the dialog finds nothing, as Knoin
 		// binds it with explicit bindings
 		NcModernView.rulePopup = view;
+		wrapClose(view);
 		wrapSave(view);
 	});
+
+	/*
+	 * Settings → Filters shows this window's content in the page (js/rules-page.js): it sets
+	 * view.mvInline, and core's close (Cancel, and saveFilter once the rule is valid) then goes back
+	 * to the list instead. view.mvCloseDialog closes the empty dialog itself.
+	 */
+	const wrapClose = view => {
+		const close = view.close;
+		view.mvInline = null;
+		view.mvClosed = false;
+		// Knoin closes the <dialog> itself only when its fade-out ends, and adds "animate" a frame
+		// after opening; closed in the same moment, it would stay open (and modal) with nothing in it
+		view.mvCloseDialog = () => {
+			const dialog = view.viewModelDom;
+			close();
+			dialog?.open && dialog.close();
+			requestAnimationFrame(() => requestAnimationFrame(() => dialog?.classList.remove('animate')));
+		};
+		// the content the page borrows; back into the dialog whenever it opens as one
+		const beforeShow = view.beforeShow;
+		view.beforeShow = function(...args) {
+			const dialog = view.viewModelDom;
+			view.mvParts || (view.mvParts = [...dialog.childNodes]);
+			if (view.mvParts[0]?.parentNode !== dialog) {
+				dialog.append(...view.mvParts);
+				// the page it was in goes back to its list
+				const inline = view.mvInline;
+				view.mvInline = null;
+				inline?.();
+			}
+			return beforeShow.apply(this, args);
+		};
+		view.close = () => {
+			const inline = view.mvInline;
+			view.mvClosed = true;
+			inline ? (view.mvInline = null, inline()) : close();
+		};
+	};
 
 	// what core's verify() found missing; it only marks fields, which is easy to miss
 	const problemOf = filter => {
@@ -85,6 +124,7 @@
 		view.filter.subscribe(() => view.mvProblem(''));
 		view.saveFilter = function(...args) {
 			view.mvProblem('');
+			view.mvClosed = false;
 			try {
 				save.apply(this, args);
 			} catch (error) {
@@ -92,7 +132,8 @@
 				view.mvProblem(t('RULE_NOT_SAVED'));
 				return;
 			}
-			view.modalVisible() && view.mvProblem(problemOf(view.filter()));
+			// core closes the window only when the rule is valid
+			view.mvClosed || view.mvProblem(problemOf(view.filter()));
 		};
 	};
 

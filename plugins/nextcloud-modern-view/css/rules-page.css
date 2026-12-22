@@ -42,3 +42,27 @@
 	color: var(--color-text-maxcontrast, #6b6b6b);
 	text-decoration: underline;
 }
+
+/* the rule editor in the page (core's rule window content, moved here by js/rules-page.js) */
+#rl-app .mv-rule-back {
+	margin-bottom: 18px;
+}
+#rl-app .mv-rule-place {
+	max-width: 760px;
+}
+#rl-app .mv-rule-place > header {
+	padding: 0 0 14px;
+	border: 0;
+	background: transparent;
+}
+#rl-app .mv-rule-place > header .close {
+	display: none;
+}
+#rl-app .mv-rule-place > form.modal-body {
+	max-height: none;
+	padding: 0;
+	overflow: visible;
+}
+#rl-app .mv-rule-place > footer {
+	padding: 8px 0 0 50px;
+}

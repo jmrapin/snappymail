@@ -300,6 +300,7 @@
 		"SIEVE_INTRO": "For experts: the Sieve scripts on your mail server. Only one runs at a time; \"My filters\" holds the rules from Settings → Filters.",
 		"RULES_OTHER_ACTIVE": "These rules don't run: the Sieve script \"%NAME%\" is in use instead.",
 		"RULES_USE": "Use these rules",
+		"RULES_BACK": "Back to list",
 		"RULES_SAVING": "Saving…",
 		"RULES_SAVED": "Saved.",
 		"RULES_SIEVE_LINK": "Sieve scripts (for experts)",
