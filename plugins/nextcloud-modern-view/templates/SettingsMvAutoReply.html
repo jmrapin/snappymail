@@ -1,0 +1,60 @@
+<!--
+	Nextcloud Modern View: Settings → Automatic replies (js/auto-reply.js, css/auto-reply.css).
+	The cards and the switch are those of Settings → Filters (css/filters.css).
+-->
+<div class="mv-flt mv-away">
+	<div class="mv-flt-head">
+		<h2 data-bind="text: mvT('MODERN_VIEW/AWAY')"></h2>
+		<i class="icon-spinner" data-bind="visible: busy"></i>
+	</div>
+	<p class="mv-flt-intro" data-bind="text: mvT('MODERN_VIEW/AWAY_INTRO')"></p>
+
+	<div class="mv-away-note mv-away-warn" data-bind="visible: unavailable, text: mvT('MODERN_VIEW/AWAY_UNAVAILABLE')"></div>
+	<div class="mv-away-note mv-away-warn" data-bind="visible: other">
+		<span data-bind="text: otherText"></span>
+		<a href="#" class="mv-sbtn" data-bind="click: activate, text: mvT('MODERN_VIEW/AWAY_USE_OURS')"></a>
+	</div>
+
+	<div class="mv-flt-card" data-bind="css: { 'mv-on': on }">
+		<a href="#" class="mv-away-switch" data-bind="click: toggle">
+			<span class="mv-switch" data-bind="css: { on: on }"></span>
+			<span data-bind="text: mvT('MODERN_VIEW/AWAY')"></span>
+		</a>
+	</div>
+
+	<div class="mv-away-form" data-bind="css: { 'mv-off': formOff }">
+		<!-- ko if: canPeriod -->
+		<label class="mv-away-check">
+			<input type="checkbox" data-bind="checked: period, disable: formOff">
+			<span data-bind="text: mvT('MODERN_VIEW/AWAY_PERIOD')"></span>
+		</label>
+		<div class="mv-away-times" data-bind="visible: period">
+			<label>
+				<span data-bind="text: mvT('MODERN_VIEW/AWAY_START')"></span>
+				<input type="datetime-local" data-bind="value: start, disable: formOff">
+			</label>
+			<label>
+				<span data-bind="text: mvT('MODERN_VIEW/AWAY_END')"></span>
+				<input type="datetime-local" data-bind="value: end, disable: formOff">
+			</label>
+		</div>
+		<div class="mv-away-note" data-bind="visible: periodOver, text: mvT('MODERN_VIEW/AWAY_PERIOD_OVER')"></div>
+		<!-- /ko -->
+
+		<label class="mv-flt-label" for="mv-away-text" data-bind="text: mvT('MODERN_VIEW/AWAY_MESSAGE')"></label>
+		<textarea id="mv-away-text" class="mv-away-text" rows="8" maxlength="4000"
+			data-bind="textInput: text, disable: formOff, attr: { placeholder: mvT('MODERN_VIEW/AWAY_PLACEHOLDER') }"></textarea>
+
+		<label class="mv-away-check" data-bind="visible: domain">
+			<input type="checkbox" data-bind="checked: outside, disable: formOff">
+			<span data-bind="text: outsideText"></span>
+		</label>
+		<p class="mv-away-hint" data-bind="text: mvT('MODERN_VIEW/AWAY_ONCE')"></p>
+	</div>
+
+	<div class="mv-away-footer">
+		<span class="mv-away-status" role="status" data-bind="text: status"></span>
+		<a href="#" class="mv-sbtn" data-bind="click: discard, text: mvT('MODERN_VIEW/AWAY_DISCARD')"></a>
+		<a href="#" class="mv-sbtn mv-sbtn-primary" data-bind="click: save, css: { 'mv-busy': saving }, text: mvT('GLOBAL/SAVE')"></a>
+	</div>
+</div>

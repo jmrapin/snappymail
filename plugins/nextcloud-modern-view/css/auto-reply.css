@@ -1,0 +1,121 @@
+/*
+ * Nextcloud Modern View: Settings → Automatic replies and the banner over the mail list
+ * (templates/SettingsMvAutoReply.html, js/auto-reply.js, js/auto-reply-banner.js).
+ * Cards, switch and buttons come from css/filters.css and the plugin's .mv-sbtn.
+ */
+
+/* ── banner over the mail list ──────────────────────────────────────── */
+#rl-app .mv-away-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--color-border, #ededed);
+	background: var(--color-primary-element-light, #e5eff4);
+	color: var(--color-main-text, #222);
+	font-size: 13px;
+}
+#rl-app .mv-away-bar .mi {
+	color: var(--nc-color-primary-element, #00679e);
+}
+#rl-app .mv-away-bar a {
+	font-weight: 600;
+	text-decoration: underline;
+}
+#rl-app .mv-away-bar a.mv-busy {
+	opacity: .5;
+	pointer-events: none;
+}
+
+/* ── settings page ──────────────────────────────────────────────────── */
+#rl-app .mv-away-switch {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--color-main-text, #222);
+	text-decoration: none;
+}
+#rl-app .mv-away-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 16px;
+}
+#rl-app .mv-away-form.mv-off {
+	opacity: .55;
+}
+#rl-app .mv-away-check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	font-size: 14px;
+	cursor: pointer;
+}
+#rl-app .mv-away-check input {
+	margin: 0;
+}
+#rl-app .mv-away-times {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 24px;
+	padding-left: 26px;
+}
+#rl-app .mv-away-times label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	font-size: 14px;
+}
+#rl-app .mv-away-times span {
+	min-width: 40px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app .mv-away-text {
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 140px;
+	resize: vertical;
+	font: inherit;
+}
+#rl-app .mv-away-hint {
+	margin: 0;
+	font-size: 13px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app .mv-away-note {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin-bottom: 12px;
+	padding: 10px 14px;
+	border-radius: var(--border-radius-large, 10px);
+	background: var(--color-background-dark, #ededed);
+	font-size: 14px;
+}
+#rl-app .mv-away-form .mv-away-note {
+	margin: 0;
+}
+#rl-app .mv-away-warn {
+	background: var(--color-warning-light, #fdf2dd);
+}
+#rl-app .mv-away-footer {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 20px;
+}
+#rl-app .mv-away-status {
+	flex: 1;
+	font-size: 14px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app .mv-away-footer .mv-busy {
+	opacity: .6;
+	pointer-events: none;
+}

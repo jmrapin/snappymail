@@ -23,7 +23,8 @@
 			{ key: 'TAGS', icon: 'label' },
 			{ key: 'COMPOSE', icon: 'edit' },
 			{ key: 'REPLIES', icon: 'quickreply' },
-			{ key: 'LATER', icon: 'schedule', needs: ['send-later', 'server_sends'] }
+			{ key: 'LATER', icon: 'schedule', needs: ['send-later', 'server_sends'] },
+			{ key: 'AWAY', icon: 'reply' }
 		],
 
 		// What's new, newest first: [topic or '', GUIDE_NEW_ key]
