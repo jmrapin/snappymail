@@ -76,6 +76,42 @@
 		view.filter.subscribe(() => view.mvDirect(false));
 		view.mvSaveText = NcModernView.computed('rule save text',
 			() => rl.i18n(view.mvDirect() ? 'GLOBAL/SAVE' : 'GLOBAL/DONE'), '');
+		// js/create-rule.js fills this window in; ko.dataFor() on the dialog finds nothing, as Knoin
+		// binds it with explicit bindings
+		NcModernView.rulePopup = view;
+		wrapSave(view);
 	});
+
+	// what core's verify() found missing; it only marks fields, which is easy to miss
+	const problemOf = filter => {
+		if (!filter) {
+			return '';
+		}
+		if (filter.nameError()) {
+			return t('RULE_NEED_NAME');
+		}
+		if (filter.conditions().some(condition => condition.valueError() || condition.valueSecondError())) {
+			return t('RULE_NEED_CONDITION');
+		}
+		return filter.actionValueError() || filter.actionValueFourthError() ? t('RULE_NEED_ACTION') : '';
+	};
+
+	// says why the window stays open after Save / Done
+	const wrapSave = view => {
+		const save = view.saveFilter;
+		view.mvProblem = ko.observable('');
+		view.filter.subscribe(() => view.mvProblem(''));
+		view.saveFilter = function(...args) {
+			view.mvProblem('');
+			try {
+				save.apply(this, args);
+			} catch (error) {
+				console.error('[modern-view] rule save:', error);
+				view.mvProblem(t('RULE_NOT_SAVED'));
+				return;
+			}
+			view.modalVisible() && view.mvProblem(problemOf(view.filter()));
+		};
+	};
 
 })(window.rl);

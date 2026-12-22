@@ -295,6 +295,9 @@
 		"RULE_NOT_SAVED": "The rule could not be saved",
 		"RULE_INACTIVE": "Rule saved, but it won't run: the filters in use are \"%NAME%\". Choose My filters in Settings → Filters.",
 		"RULE_NO_SCRIPT": "Your filters could not be opened",
-		"RULE_UNAVAILABLE": "Your mail server does not offer rules"
+		"RULE_UNAVAILABLE": "Your mail server does not offer rules",
+		"RULE_NEED_NAME": "Give the rule a name.",
+		"RULE_NEED_CONDITION": "Fill in or remove the empty condition.",
+		"RULE_NEED_ACTION": "Choose what to do: a folder, an address or a message."
 	}
 }

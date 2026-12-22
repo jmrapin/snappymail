@@ -6,7 +6,8 @@
  * templates/PopupsFilter.html) opens filled in, and Save writes the "rainloop.user" script at once,
  * as Settings → Filters → Save would. That needs core's sieve.js, which Settings → Filters loads on
  * demand. window.Sieve only exposes the script popup class, so the rule window and its FilterModel
- * come from its addFilter (called with the script model as "this", as core does), and saving reuses
+ * come from its addFilter (called with the script model as "this", as core does; the window's view
+ * is NcModernView.rulePopup from js/filters.js), and saving reuses
  * its saveScript with a stand-in for the popup's observables. The server puts the automatic replies
  * block back into the script on save (auto-reply.php).
  */
@@ -124,9 +125,13 @@
 				.catch(error => say(t('RULE_NOT_SAVED') + (error?.message ? ` (${error.message})` : ''), 0));
 		});
 		Sieve.ScriptView.prototype.addFilter.call(script);
-		const view = ko.dataFor(document.getElementById('V-PopupsFilter'));
-		view?.mvDirect?.(true);
-		view?.filter() && fill(view.filter(), rule, Sieve.capa());
+		// js/filters.js keeps the window's view; core set its new filter in beforeShow
+		const view = NcModernView.rulePopup;
+		if (!view?.filter()) {
+			throw new Error(t('RULE_NO_SCRIPT'));
+		}
+		view.mvDirect(true);
+		fill(view.filter(), rule, Sieve.capa());
 	};
 
 	// the mail server takes rules (Sieve)

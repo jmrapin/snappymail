@@ -101,3 +101,14 @@
 	width: 100%;
 	box-sizing: border-box;
 }
+
+/* why Save did nothing, and the fields core marks */
+#rl-app .mv-flt-problem {
+	color: var(--color-error, #e9322d);
+	font-weight: 600;
+}
+#rl-app .mv-flt-rule .control-group.error input,
+#rl-app .mv-flt-rule .control-group.error select,
+#rl-app .mv-flt-rule .control-group.error textarea {
+	border-color: var(--color-error, #e9322d) !important;
+}
