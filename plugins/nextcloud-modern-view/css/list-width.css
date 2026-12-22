@@ -16,3 +16,9 @@ html.sm-msgView-side:not(.rl-mobile):not(.mv-single-pane) #rl-app #V-MailMessage
 html.mv-fold-width.sm-msgView-side:not(.rl-mobile):not(.mv-single-pane) #rl-app #V-MailMessageList .messageList {
 	width: 370px !important;
 }
+/* core's list also has CSS resize (MessageList.less), which draws the browser's grey grip in its
+   bottom corner, under the page numbers. Core resizes with its own divider on the list's edge
+   (setLayoutResizer, the .resizer element), so the grip is only clutter. */
+#rl-app #V-MailMessageList .messageList {
+	resize: none;
+}
