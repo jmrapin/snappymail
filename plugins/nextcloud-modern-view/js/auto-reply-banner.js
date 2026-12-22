@@ -17,8 +17,9 @@
 		// minutes are enough: the banner checks the start and end of a time period once a minute
 		now = ko.observable(Date.now()),
 		template = document.getElementById('MailMessageList')?.content,
-		// above the scrolling part, so the line stays in view
-		list = template?.querySelector('.messageList > .b-content');
+		// above the scrolling part, so the line stays in view, and above the search line that
+		// js/filter-menu.js moved there
+		list = template?.querySelector('.messageList > .listSearchDesc, .messageList > .b-content');
 
 	// times are kept in UTC to the minute ("2026-12-24T07:00")
 	const utcTime = text => text ? Date.parse(text + 'Z') : NaN;

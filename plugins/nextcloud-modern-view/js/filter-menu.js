@@ -48,9 +48,12 @@
 		</menu>
 	</div>`));
 
-	// core's line, which would show the raw search ("unseen")
+	// core's line, which would show the raw search ("unseen"). Moved above the scrolling part and
+	// styled like the automatic replies line (css/filter-menu.css), which goes above it.
 	desc.setAttribute('data-bind', 'visible: messageListSearchDesc()');
-	desc.append(Element.fromHTML('<span data-bind="text: mvSearchDesc"></span>'),
+	desc.closest('.messageList')?.querySelector(':scope > .b-content')?.before(desc);
+	desc.append(Element.fromHTML('<i class="mi mi-search"></i>'),
+		Element.fromHTML('<span data-bind="text: mvSearchDesc"></span>'),
 		Element.fromHTML(
 			'<a href="#" data-bind="visible: mvFilterOn, click: mvFilterClear, text: mvFilterClearText"></a>'));
 
