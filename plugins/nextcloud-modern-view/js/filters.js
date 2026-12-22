@@ -51,7 +51,17 @@
 			() => 1 < (view.filter()?.conditions().length || 0), false);
 		view.mvNoConditions = NcModernView.computed('rule no conditions',
 			() => !(view.filter()?.conditions().length), true);
-		view.mvNamed = NcModernView.computed('rule named', () => !!view.filter()?.name().trim(), false);
+		stepsDone(view);
+		view.mvTitle = NcModernView.computed('rule title',
+			() => t(view.isNew() ? 'RULE_TITLE_NEW' : 'RULE_TITLE_EDIT'), '');
+		view.mvMatchOptions = NcModernView.computed('rule match', () => [
+			{ id: 'All', name: rl.i18n('POPUPS_FILTER/SELECT_MATCH_ALL') },
+			{ id: 'Any', name: rl.i18n('POPUPS_FILTER/SELECT_MATCH_ANY') }
+		], []);
+		// core's folder list starts with a nameless choice, which reads as a missing list
+		const folders = view.folderSelectList;
+		view.folderSelectList = NcModernView.computed('rule folders', () => folders().map(option =>
+			'' === option.id ? { ...option, name: t('RULE_CHOOSE_FOLDER') } : option), []);
 		// opened by "Create rule" (js/create-rule.js), the button saves to the server at once; from
 		// Settings → Filters it only adds the rule to the list, which has its own Save
 		view.mvDirect = ko.observable(false);
@@ -101,6 +111,23 @@
 			view.mvClosed = true;
 			inline ? (view.mvInline = null, inline()) : close();
 		};
+	};
+
+	// which steps are complete, for the ticks: as core's verify() would see them
+	const NO_VALUE = ['None', 'Discard'];
+	const stepsDone = view => {
+		const filter = () => view.filter();
+		view.mvStep1Done = NcModernView.computed('rule step 1', () => !!filter()?.name().trim(), false);
+		view.mvStep2Done = NcModernView.computed('rule step 2', () => {
+			const conditions = filter()?.conditions() || [];
+			return 0 < conditions.length && conditions.every(condition => !!String(condition.value()).trim()
+				&& ('Header' !== condition.field() || !!String(condition.valueSecond()).trim()));
+		}, false);
+		view.mvStep3Done = NcModernView.computed('rule step 3', () => {
+			const type = filter()?.actionType();
+			return !!type && (NO_VALUE.includes(type)
+				|| !!String('MoveTo' === type ? view.selectedFolderValue() : filter().actionValue()).trim());
+		}, false);
 	};
 
 	// what core's verify() found missing; it only marks fields, which is easy to miss

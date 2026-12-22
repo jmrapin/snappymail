@@ -96,7 +96,10 @@
 			inline(popup);
 			// the rule window's button saves at once here
 			popup.mvDirect(true);
-			rule && popup.filter() && NcModernView.fillRule(popup.filter(), rule);
+			const model = popup.filter();
+			rule && model && NcModernView.fillRule(model, rule);
+			// as Outlook: a new rule starts with a condition to fill in
+			filter || !model || model.conditions().length || model.addCondition();
 		};
 		view.mvBackToList = handler('rules back', () => NcModernView.rulePopup?.close());
 
