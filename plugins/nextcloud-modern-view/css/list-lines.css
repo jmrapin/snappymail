@@ -1,0 +1,11 @@
+/*
+ * Nextcloud Modern View: a thin line between the messages in the list, as in Outlook. The Nextcloud
+ * theme draws each message as a separate rounded card instead, with no line, and its own rules
+ * colour all four borders of the open message (border-color … !important), so the line here needs
+ * the more specific selector to keep its own colour.
+ */
+#rl-app .messageList .messageListPlace .messageListItem {
+	margin: 0;
+	border-radius: 0;
+	border-bottom: 1px solid var(--color-border, #ededed) !important;
+}

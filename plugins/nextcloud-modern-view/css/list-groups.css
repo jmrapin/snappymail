@@ -1,0 +1,35 @@
+/*
+ * Nextcloud Modern View: the group headings in the mail list, Today, Yesterday, … (js/list-groups.js).
+ * Core and the Nextcloud theme draw them as small grey centred bars that search for the day on a
+ * click; here they are Outlook's left-aligned headings with a fold arrow, and they stay at the top
+ * of the list while their group scrolls past.
+ */
+#rl-app .messageList .b-content .groupLabel {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 10px 12px 6px;
+	border-bottom: 1px solid var(--color-border, #ededed);
+	border-radius: 0;
+	background: var(--color-main-background, #fff);
+	color: var(--color-main-text, #222);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: left;
+	text-transform: none;
+	opacity: 1;
+}
+#rl-app .messageList .b-content .groupLabel .mi {
+	width: 18px;
+	height: 18px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	transition: transform .15s;
+}
+#rl-app .messageList .b-content .groupLabel.mv-closed .mi {
+	transform: rotate(-90deg);
+}
