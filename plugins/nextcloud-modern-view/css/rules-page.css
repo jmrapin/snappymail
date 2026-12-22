@@ -1,0 +1,44 @@
+/*
+ * Nextcloud Modern View: Settings → Filters as a rules page (templates/SettingsFilters.html,
+ * js/rules-page.js). The rule rows, cards and buttons come from css/filters.css; this adds the
+ * bar with New rule and the save status, the "other script in use" warning and the Sieve link.
+ */
+#rl-app .mv-rules-bar {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 4px 0 14px;
+}
+#rl-app .mv-rules-status {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 14px;
+}
+#rl-app .mv-rules-warn {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 0 0 14px;
+	padding: 10px 14px;
+	border: 1px solid var(--color-warning, #eca700);
+	border-radius: var(--border-radius-large, 10px);
+	background: color-mix(in srgb, var(--color-warning, #eca700) 10%, var(--color-main-background, #fff));
+	font-size: 14px;
+}
+#rl-app .mv-rules-warn .mi {
+	color: var(--color-warning, #eca700);
+}
+#rl-app .mv-rules-warn .mv-sbtn {
+	margin-left: auto;
+}
+#rl-app .mv-rules-page .mv-rule-main {
+	cursor: pointer;
+}
+#rl-app .mv-rules-more {
+	margin-top: 22px;
+	font-size: 13px;
+}
+#rl-app .mv-rules-more a {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	text-decoration: underline;
+}

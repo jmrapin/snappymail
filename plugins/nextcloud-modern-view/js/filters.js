@@ -1,6 +1,7 @@
 /**
- * Nextcloud Modern View: Settings → Filters, its script popup and the rule editor
- * (templates/SettingsFilters.html, PopupsSieveScript.html, PopupsFilter.html; css/filters.css).
+ * Nextcloud Modern View: the Sieve script popup and the rule window (templates/PopupsSieveScript.html,
+ * PopupsFilter.html; css/filters.css, css/rule-editor.css). The pages are js/rules-page.js (Settings →
+ * Filters) and js/sieve-scripts.js (Settings → Sieve scripts).
  *
  * Core's filters are Sieve scripts. "rainloop.user" (allowFilters()) is the one SnappyMail edits as
  * a list of rules; other scripts are raw Sieve. Only one script is active on the server.
@@ -19,25 +20,6 @@
 			const safeFn = NcModernView.safe(label, fn);
 			return (...args) => (safeFn(...args), false);
 		};
-
-	// the list of scripts
-	NcModernView.onView('SettingsFilters', view => {
-		view.mvT = key => rl.i18n(key);
-		view.mvNoneActive = NcModernView.computed('filters none active', () => !view.hasActive(), true);
-		view.mvScriptName = script => script.allowFilters() ? t('FILTERS_MAIN') : script.name();
-		view.mvScriptSub = script => {
-			if (!script.allowFilters()) {
-				return t('FILTERS_SIEVE_SCRIPT');
-			}
-			const n = script.filters().length;
-			return 1 === n ? t('FILTERS_ONE_RULE') : t('FILTERS_N_RULES', { N: n });
-		};
-		view.mvEnable = handler('filters enable', script => view.enableScript(script));
-		view.mvDisableAll = handler('filters disable', () => view.disableScripts());
-		view.mvEdit = handler('filters edit', script => view.editScript(script));
-		view.mvAskDelete = handler('filters ask delete', script => view.scriptForDeletion(script));
-		view.mvDelete = handler('filters delete', script => view.deleteScript(script));
-	});
 
 	// one script: its rules
 	NcModernView.onView('PopupsSieveScript', view => {
