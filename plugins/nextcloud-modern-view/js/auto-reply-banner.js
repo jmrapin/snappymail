@@ -17,7 +17,8 @@
 		// minutes are enough: the banner checks the start and end of a time period once a minute
 		now = ko.observable(Date.now()),
 		template = document.getElementById('MailMessageList')?.content,
-		desc = template?.querySelector('.listSearchDesc');
+		// above the scrolling part, so the line stays in view
+		list = template?.querySelector('.messageList > .b-content');
 
 	// times are kept in UTC to the minute ("2026-12-24T07:00")
 	const utcTime = text => text ? Date.parse(text + 'Z') : NaN;
@@ -32,11 +33,11 @@
 
 	NcModernView.autoReply = { state, phase, utcTime, when };
 
-	if (!desc) {
+	if (!list) {
 		return;
 	}
 
-	desc.before(Element.fromHTML(`<div class="mv-away-bar" role="status" data-bind="visible: mvAwayOn">
+	list.before(Element.fromHTML(`<div class="mv-away-bar" role="status" data-bind="visible: mvAwayOn">
 		<i class="mi mi-reply"></i><span data-bind="text: mvAwayText"></span>
 	</div>`));
 

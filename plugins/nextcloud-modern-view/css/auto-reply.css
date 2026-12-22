@@ -6,19 +6,23 @@
 
 /* ── banner over the mail list ──────────────────────────────────────── */
 #rl-app .mv-away-bar {
+	flex: none;
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
-	padding: 5px 12px;
-	background: var(--color-primary-element-light, #e5eff4);
-	color: var(--color-main-text, #222);
+	margin: 8px 12px 4px;
+	padding: 6px 12px;
+	border: 1px solid var(--nc-color-primary-element, #00679e);
+	border-radius: var(--border-radius-large, 10px);
+	/* not the colour of a selected message, so it doesn't read as a row of the list */
+	background: var(--color-main-background, #fff);
+	color: var(--nc-color-primary-element, #00679e);
 	font-size: 14px;
+	font-weight: 600;
 }
 #rl-app .mv-away-bar .mi {
-	width: 16px;
-	height: 16px;
-	color: var(--nc-color-primary-element, #00679e);
+	width: 18px;
+	height: 18px;
 }
 
 /* ── settings page ──────────────────────────────────────────────────── */
