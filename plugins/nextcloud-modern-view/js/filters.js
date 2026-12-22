@@ -69,6 +69,13 @@
 			() => 1 < (view.filter()?.conditions().length || 0), false);
 		view.mvNoConditions = NcModernView.computed('rule no conditions',
 			() => !(view.filter()?.conditions().length), true);
+		view.mvNamed = NcModernView.computed('rule named', () => !!view.filter()?.name().trim(), false);
+		// opened by "Create rule" (js/create-rule.js), the button saves to the server at once; from
+		// Settings → Filters it only adds the rule to the list, which has its own Save
+		view.mvDirect = ko.observable(false);
+		view.filter.subscribe(() => view.mvDirect(false));
+		view.mvSaveText = NcModernView.computed('rule save text',
+			() => rl.i18n(view.mvDirect() ? 'GLOBAL/SAVE' : 'GLOBAL/DONE'), '');
 	});
 
 })(window.rl);

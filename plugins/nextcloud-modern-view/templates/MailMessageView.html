@@ -67,6 +67,9 @@
 				<li role="presentation" data-bind="visible: mvUnsubLink">
 					<a target="_blank" href="#" tabindex="-1" data-bind="attr: { href: mvUnsubLink }, click: mvUnsubscribe"><i class="mi mi-unsubscribe"></i><span data-i18n="MESSAGE/BUTTON_UNSUBSCRIBE"></span></a>
 				</li>
+				<li role="presentation" data-bind="visible: mvCanRule">
+					<a href="#" tabindex="-1" data-bind="click: mvCreateRule"><i class="mi mi-filter-list"></i><span data-bind="text: mvT('MODERN_VIEW/RULE_CREATE_MENU')"></span></a>
+				</li>
 			</div>
 			<!-- ko if: tagsAllowed -->
 			<div class="dividerbar mv-menu-tags">

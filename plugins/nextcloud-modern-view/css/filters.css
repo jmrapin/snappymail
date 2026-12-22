@@ -2,7 +2,7 @@
  * Nextcloud Modern View: Settings → Filters, the script popup and the rule editor
  * (templates/SettingsFilters.html, PopupsSieveScript.html, PopupsFilter.html; js/filters.js).
  * Cards with a radio (which script runs), rule rows with an on/off switch and a drag grip, and
- * the rule editor in two sections. Buttons are the plugin's .mv-btn / .mv-sbtn.
+ * the rule editor (css/rule-editor.css). Buttons are the plugin's .mv-btn / .mv-sbtn.
  */
 
 /* ── shared ─────────────────────────────────────────────────────────── */
@@ -226,72 +226,4 @@
 	padding: 12px 24px 18px;
 	border: 0;
 	background: transparent;
-}
-
-/* ── rule editor ────────────────────────────────────────────────────── */
-#rl-app .mv-flt-label {
-	display: block;
-	margin: 4px 0 4px;
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--color-text-maxcontrast, #6b6b6b);
-}
-#rl-app .mv-flt-field input {
-	width: 100%;
-	box-sizing: border-box;
-}
-#rl-app .mv-flt-section {
-	margin-top: 16px;
-	padding: 14px 16px;
-	border: 1px solid var(--color-border, #ededed);
-	border-radius: var(--border-radius-large, 10px);
-}
-#rl-app .mv-flt-section-head {
-	margin-bottom: 10px;
-	font-size: 15px;
-	font-weight: 600;
-}
-#rl-app .mv-flt-match {
-	margin-bottom: 10px;
-}
-#rl-app .mv-flt-match select {
-	width: 100%;
-}
-/* one condition: core's selects and input side by side, then the delete button */
-#rl-app .mv-flt-cond {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	margin-bottom: 8px;
-}
-#rl-app .mv-flt-cond-fields {
-	display: flex;
-	flex: 1;
-	flex-wrap: wrap;
-	gap: 6px;
-	min-width: 0;
-}
-#rl-app .mv-flt-cond-fields select,
-#rl-app .mv-flt-cond-fields input {
-	flex: 1 1 140px;
-	width: auto;
-	min-width: 0;
-	margin: 0;
-}
-#rl-app .mv-flt-cond.error input {
-	border-color: var(--color-error, #e9322d) !important;
-}
-/* the action: its select, then core's fields for that action */
-#rl-app .mv-flt-action > select {
-	width: 100%;
-	margin-bottom: 10px;
-}
-#rl-app .mv-flt-action-fields .control-group {
-	margin-bottom: 8px;
-}
-#rl-app .mv-flt-action-fields select,
-#rl-app .mv-flt-action-fields input[type="text"],
-#rl-app .mv-flt-action-fields textarea {
-	width: 100%;
-	box-sizing: border-box;
 }

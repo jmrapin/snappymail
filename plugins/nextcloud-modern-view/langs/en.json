@@ -285,6 +285,16 @@
 		"AS_WORDS": "Words in the message",
 		"AS_ONLY": "Show only",
 		"AS_CLEAR": "Clear all",
-		"AS_ANY": "Any"
+		"AS_ANY": "Any",
+		"RULE_CREATE": "Create rule",
+		"RULE_CREATE_MENU": "Create rule…",
+		"RULE_FROM_SEARCH": "A rule on the mail server for new mail like this search: it runs even when the Email app is closed",
+		"RULE_FROM": "Mail from %NAME%",
+		"RULE_NAME_PLACEHOLDER": "Name your rule",
+		"RULE_SAVED": "Rule saved. It works on new mail as it arrives.",
+		"RULE_NOT_SAVED": "The rule could not be saved",
+		"RULE_INACTIVE": "Rule saved, but it won't run: the filters in use are \"%NAME%\". Choose My filters in Settings → Filters.",
+		"RULE_NO_SCRIPT": "Your filters could not be opened",
+		"RULE_UNAVAILABLE": "Your mail server does not offer rules"
 	}
 }
