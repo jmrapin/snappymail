@@ -70,7 +70,8 @@
 	heading.removeAttribute('data-i18n');
 	heading.setAttribute('data-bind', 'click: $root.mvGroupToggle, css: { \'mv-closed\': closed }');
 	heading.replaceChildren(Element.fromHTML('<i class="mi mi-keyboard-arrow-down"></i>'),
-		Element.fromHTML('<span data-bind="text: label"></span>'));
+		Element.fromHTML('<span class="mv-group-name" data-bind="text: label"></span>'),
+		Element.fromHTML('<span class="mv-group-count" data-bind="text: messages.length"></span>'));
 	[...heading.parentNode.childNodes].forEach(node => {
 		if (8 === node.nodeType && 'ko foreach: messages' === node.nodeValue.trim()) {
 			node.nodeValue = ' ko foreach: $root.mvGroupMessages($data) ';

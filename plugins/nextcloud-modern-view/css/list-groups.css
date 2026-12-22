@@ -1,8 +1,9 @@
 /*
  * Nextcloud Modern View: the group headings in the mail list, Today, Yesterday, … (js/list-groups.js).
  * Core and the Nextcloud theme draw them as small grey centred bars that search for the day on a
- * click; here they are Outlook's left-aligned headings with a fold arrow, and they stay at the top
- * of the list while their group scrolls past.
+ * click; here they are Outlook's headings: a grey band across the list with the name in bold, a
+ * fold arrow and the number of messages on the right. They stay at the top of the list while their
+ * group scrolls past. The band is mixed from the text and page colours, so it works in dark mode.
  */
 #rl-app .messageList .b-content .groupLabel {
 	position: sticky;
@@ -12,24 +13,43 @@
 	align-items: center;
 	gap: 6px;
 	margin: 0;
-	padding: 10px 12px 6px;
-	border-bottom: 1px solid var(--color-border, #ededed);
+	padding: 7px 14px 7px 10px;
+	/* no top line: the message above already has one */
+	border-top: 0;
+	border-bottom: 1px solid var(--color-border-dark, #dbdbdb);
 	border-radius: 0;
-	background: var(--color-main-background, #fff);
+	background: color-mix(in srgb, var(--color-main-text, #222) 7%, var(--color-main-background, #fff));
 	color: var(--color-main-text, #222);
-	font-size: 14px;
-	font-weight: 600;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: .02em;
 	line-height: 1.4;
 	text-align: left;
 	text-transform: none;
 	opacity: 1;
 }
+#rl-app .messageList .b-content .groupLabel:hover {
+	background: color-mix(in srgb, var(--color-main-text, #222) 11%, var(--color-main-background, #fff));
+}
 #rl-app .messageList .b-content .groupLabel .mi {
 	width: 18px;
 	height: 18px;
-	color: var(--color-text-maxcontrast, #6b6b6b);
+	color: var(--color-main-text, #222);
 	transition: transform .15s;
 }
 #rl-app .messageList .b-content .groupLabel.mv-closed .mi {
 	transform: rotate(-90deg);
+}
+#rl-app .messageList .b-content .mv-group-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+#rl-app .messageList .b-content .mv-group-count {
+	flex: none;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 12px;
+	font-weight: 600;
 }
