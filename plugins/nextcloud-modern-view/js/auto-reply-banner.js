@@ -14,7 +14,7 @@
 		t = (key, values) => NcModernView.t(key, values),
 		saved = rl.pluginSettingsGet('nextcloud-modern-view', 'autoReply'),
 		state = ko.observable(saved && 'object' === typeof saved ? saved : {}),
-		// minutes are enough: the banner checks the end of a time period once a minute
+		// minutes are enough: the banner checks the start and end of a time period once a minute
 		now = ko.observable(Date.now()),
 		template = document.getElementById('MailMessageList')?.content,
 		desc = template?.querySelector('.listSearchDesc');
@@ -22,10 +22,15 @@
 	// times are kept in UTC to the minute ("2026-12-24T07:00")
 	const utcTime = text => text ? Date.parse(text + 'Z') : NaN;
 
-	// on, and inside its time period if it has one
-	const sending = reply => !!reply?.on && (!reply.period || utcTime(reply.end) > now());
+	// 'on' while replies go out, 'later' when a time period has yet to start, '' otherwise
+	const phase = reply => !reply?.on ? ''
+		: !reply.period ? 'on'
+			: utcTime(reply.end) <= now() ? ''
+				: utcTime(reply.start) > now() ? 'later' : 'on';
 
-	NcModernView.autoReply = { state, sending, utcTime };
+	const when = text => new Date(utcTime(text)).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+
+	NcModernView.autoReply = { state, phase, utcTime, when };
 
 	if (!desc) {
 		return;
@@ -40,12 +45,10 @@
 
 	NcModernView.onView('MailMessageList', view => {
 		view.mvAwayBusy = ko.observable(false);
-		view.mvAwayOn = NcModernView.computed('auto reply on', () => sending(state()), false);
+		view.mvAwayOn = NcModernView.computed('auto reply on', () => !!phase(state()), false);
 		view.mvAwayText = NcModernView.computed('auto reply text', () => {
-			const reply = state(), end = reply?.period && new Date(utcTime(reply.end));
-			return end
-				? t('AWAY_ON_UNTIL', { END: end.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) })
-				: t('AWAY_ON');
+			const reply = state(), times = reply?.period && { START: when(reply.start), END: when(reply.end) };
+			return !times ? t('AWAY_ON') : t('later' === phase(reply) ? 'AWAY_LATER' : 'AWAY_ON_UNTIL', times);
 		}, '');
 		view.mvAwayOffText = t('AWAY_TURN_OFF');
 		view.mvAwayOff = NcModernView.safe('auto reply off', () => {

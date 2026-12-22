@@ -40,7 +40,7 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.16.0',
+		VERSION  = '0.16.1',
 		RELEASE  = '2026-12-22',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
@@ -124,7 +124,7 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 				$aConfig['favorites'] = $aSettings['favorites'] ?? [];
 				// only what the banner over the list needs, not the message
 				$aReply = $aSettings['autoReply'] ?? [];
-				$aConfig['autoReply'] = \array_intersect_key(\is_array($aReply) ? $aReply : [], \array_flip(['on', 'period', 'end']));
+				$aConfig['autoReply'] = \array_intersect_key(\is_array($aReply) ? $aReply : [], \array_flip(['on', 'period', 'start', 'end']));
 			} catch (\Throwable $oException) {
 				\SnappyMail\Log::warning('NCMV', "user settings: {$oException->getMessage()}");
 			}

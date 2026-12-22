@@ -141,7 +141,9 @@
 				const result = error ? null : data?.Result;
 				if (result?.reply) {
 					this.show(result);
-					this.status(t(result.reply.on ? 'AWAY_SAVED_ON' : 'AWAY_SAVED_OFF'));
+					const saved = { on: 'AWAY_SAVED_ON', later: 'AWAY_SAVED_LATER' }[away.phase(result.reply)]
+						|| (result.reply.on ? 'AWAY_PERIOD_OVER' : 'AWAY_SAVED_OFF');
+					this.status(t(saved, { START: away.when(result.reply.start) }));
 				} else {
 					this.status(t('AWAY_NOT_SAVED'));
 				}
