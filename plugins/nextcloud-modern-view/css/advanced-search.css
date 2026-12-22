@@ -1,0 +1,98 @@
+/*
+ * Nextcloud Modern View: the Advanced search window (templates/PopupsAdvancedSearch.html,
+ * js/advanced-search.js). Header and fields as the folder windows (css/folder-window.css), footer
+ * and buttons as the rule editor (css/filters.css, .mv-sbtn); two columns, one in a narrow window.
+ */
+#rl-app #V-PopupsAdvancedSearch {
+	width: 640px;
+	max-width: calc(100vw - 24px);
+	border-radius: var(--border-radius-large, 10px);
+}
+#rl-app #V-PopupsAdvancedSearch > header {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 18px 24px 6px;
+	border: 0;
+	background: transparent;
+}
+#rl-app #V-PopupsAdvancedSearch > header h3 {
+	flex: 1;
+	min-width: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+#rl-app .mv-as {
+	padding: 8px 24px 4px;
+	font-size: 14px;
+	line-height: 20px;
+}
+#rl-app .mv-as-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 16px;
+}
+@media (max-width: 600px) {
+	#rl-app .mv-as-grid {
+		grid-template-columns: 1fr;
+	}
+}
+#rl-app .mv-as .mv-fw-field :is(input, select) {
+	border: 1px solid var(--color-border-dark, #dbdbdb);
+	border-radius: var(--border-radius-element, 8px);
+	box-shadow: none;
+}
+#rl-app .mv-as .mv-fw-field :is(input, select):focus {
+	border-color: var(--nc-color-primary-element, #00679e);
+	outline: none;
+}
+
+/* show only: unread, flagged, with attachments */
+#rl-app .mv-as-only {
+	margin: 4px 0 8px;
+	padding-top: 14px;
+	border-top: 1px solid var(--color-border, #ededed);
+}
+#rl-app .mv-as-only > b {
+	display: block;
+	margin-bottom: 8px;
+	font-weight: 600;
+}
+#rl-app .mv-as-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+#rl-app .mv-as-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 14px;
+	border: 1px solid var(--color-border-dark, #dbdbdb);
+	border-radius: 18px;
+	color: var(--color-main-text, #222);
+	text-decoration: none;
+}
+#rl-app .mv-as-chip .mi {
+	width: 18px;
+	height: 18px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+#rl-app .mv-as-chip:hover {
+	background: var(--color-background-hover, #f5f5f5);
+}
+#rl-app .mv-as-chip.mv-on {
+	border-color: var(--nc-color-primary-element, #00679e);
+	background: var(--color-primary-element-light, #e5eff4);
+	color: var(--nc-color-primary-element, #00679e);
+	font-weight: 600;
+}
+#rl-app .mv-as-chip.mv-on .mi {
+	color: inherit;
+}
+#rl-app #V-PopupsAdvancedSearch .mv-sbtn-primary .mi {
+	width: 18px;
+	height: 18px;
+}

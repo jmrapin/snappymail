@@ -1,0 +1,67 @@
+<!--
+	Nextcloud Modern View: Advanced search (replaces core's PopupsAdvancedSearch), in sections like
+	Outlook's search options: who, what, when and where, then "show only" buttons. The fields keep
+	core's observables, so core's submitForm builds the search. Helpers: js/advanced-search.js,
+	styles: css/advanced-search.css.
+-->
+<header>
+	<a href="#" class="close" data-bind="click: close">×</a>
+	<h3 data-i18n="SEARCH/TITLE_ADV"></h3>
+</header>
+<form id="advancedsearchform" class="modal-body mv-as" action="#/" autocomplete="off" spellcheck="false" data-bind="submit: submitForm">
+	<div class="mv-as-grid">
+		<label class="mv-fw-field">
+			<b data-i18n="GLOBAL/FROM"></b>
+			<input type="text" autofocus="" autocomplete="off" autocorrect="off" autocapitalize="off"
+				data-bind="value: from, attr: { placeholder: mvT('MODERN_VIEW/AS_WHO') }">
+		</label>
+		<label class="mv-fw-field">
+			<b data-i18n="GLOBAL/TO"></b>
+			<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off"
+				data-bind="value: to, attr: { placeholder: mvT('MODERN_VIEW/AS_WHO') }">
+		</label>
+		<label class="mv-fw-field">
+			<b data-i18n="GLOBAL/SUBJECT"></b>
+			<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" data-bind="value: subject">
+		</label>
+		<label class="mv-fw-field">
+			<b data-bind="text: mvT('MODERN_VIEW/AS_WORDS')"></b>
+			<input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" data-bind="value: text">
+		</label>
+		<label class="mv-fw-field">
+			<b data-i18n="SEARCH/DATE"></b>
+			<select data-bind="options: selectedDates, value: selectedDateValue, optionsText: 'name', optionsValue: 'id'"></select>
+		</label>
+		<label class="mv-fw-field">
+			<b data-i18n="SEARCH/REPLIED"></b>
+			<select data-bind="options: mvRepliedOptions, value: repliedValue, optionsText: 'name', optionsValue: 'id'"></select>
+		</label>
+		<!-- ko if: showKeywords -->
+		<label class="mv-fw-field">
+			<b data-i18n="SEARCH/KEYWORD"></b>
+			<select data-bind="options: mvKeywords, value: keyword, optionsText: 'label', optionsValue: 'value'"></select>
+		</label>
+		<!-- /ko -->
+		<!-- ko if: showMultisearch -->
+		<label class="mv-fw-field">
+			<b data-i18n="SEARCH/SUBFOLDERS"></b>
+			<select data-bind="options: selectedTree, value: selectedTreeValue, optionsText: 'name', optionsValue: 'id'"></select>
+		</label>
+		<!-- /ko -->
+	</div>
+
+	<div class="mv-as-only">
+		<b data-bind="text: mvT('MODERN_VIEW/AS_ONLY')"></b>
+		<div class="mv-as-chips" data-bind="foreach: mvChips">
+			<a href="#" class="mv-as-chip" role="checkbox" data-bind="click: toggle, css: { 'mv-on': on }, attr: { 'aria-checked': checked }">
+				<i class="mi" data-bind="css: icon"></i><span data-bind="text: label"></span>
+			</a>
+		</div>
+	</div>
+</form>
+<footer class="mv-flt-footer">
+	<a href="#" class="mv-sbtn mv-sbtn-ghost" data-bind="click: mvClear, text: mvT('MODERN_VIEW/AS_CLEAR')"></a>
+	<span class="mv-spacer"></span>
+	<a href="#" class="mv-sbtn" data-bind="click: close, text: mvT('GLOBAL/CANCEL')"></a>
+	<button form="advancedsearchform" class="mv-sbtn mv-sbtn-primary"><i class="mi mi-search"></i><span data-i18n="GLOBAL/SEARCH"></span></button>
+</footer>

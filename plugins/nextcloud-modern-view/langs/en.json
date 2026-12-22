@@ -280,6 +280,11 @@
 		"GROUP_YESTERDAY": "Yesterday",
 		"GROUP_THIS_WEEK": "This week",
 		"GROUP_LAST_WEEK": "Last week",
-		"GROUP_THIS_MONTH": "Earlier this month"
+		"GROUP_THIS_MONTH": "Earlier this month",
+		"AS_WHO": "Name or address",
+		"AS_WORDS": "Words in the message",
+		"AS_ONLY": "Show only",
+		"AS_CLEAR": "Clear all",
+		"AS_ANY": "Any"
 	}
 }

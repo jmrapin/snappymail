@@ -40,7 +40,7 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		NAME     = 'Nextcloud Modern View',
 		AUTHOR   = 'jmrapin',
 		URL      = 'https://github.com/jmrapin/snappymail',
-		VERSION  = '0.17.2',
+		VERSION  = '0.17.4',
 		RELEASE  = '2026-12-22',
 		REQUIRED = '3.2.1',
 		CATEGORY = 'General',
@@ -48,8 +48,8 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		DESCRIPTION = 'Outlook-like mail view: one action bar with coloured icons, reply buttons in the message header, compact reading pane, readable dark mode and text size, sender verification shield, attachment cards, modern compose window with alignment buttons and saved replies with placeholders, narrow-window layouts, folder panel with favourites, tags and a folder menu, select all in a folder, coloured tag labels with their own settings page, tags on several messages, undo after moving, deleting or sending, scheduled sending with SnappyMail closed, attachment reminder, quick filters, text preview, hover buttons and date groups in the message list, settings pages in the same style, unsubscribe link, automatic replies sent by the mail server, What\'s new window and user guide';
 
 	const
-		CSS = ['symbols', 'sidebar', 'folders', 'folder-menu', 'folder-window', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'header-actions', 'flag', 'tags', 'row-preview', 'row-actions', 'list-lines', 'list-groups', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'icon-colors', 'narrow', 'list-width', 'fullscreen', 'select-all', 'filter-menu', 'search-bar', 'delete-ask', 'toast', 'filters', 'tag-settings', 'auto-reply', 'settings', 'settings-menu', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'saved-replies', 'send-later', 'editor-toolbar', 'editor-more', 'editor-colors', 'editor-images', 'guide'],
-		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'quick-filters', 'filter-menu', 'search-bar', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'ask', 'toast', 'undo', 'undo-send', 'tag-prefs', 'tags', 'tag-labels', 'row-preview', 'row-actions', 'list-groups', 'tag-settings', 'auto-reply-banner', 'auto-reply', 'settings-look', 'sidebar', 'favorites', 'sidebar-tags', 'folder-menu', 'folder-window', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'attach-reminder', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-more', 'editor-align', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest', 'saved-replies-text', 'reply-placeholders', 'saved-replies', 'send-later-password', 'send-later', 'guide-content', 'guide'];
+		CSS = ['symbols', 'sidebar', 'folders', 'folder-menu', 'folder-window', 'toolbar', 'messagelist-toolbar', 'account', 'header', 'header-actions', 'flag', 'tags', 'row-preview', 'row-actions', 'list-lines', 'list-groups', 'body-colors', 'shield', 'attachments', 'attachments-select', 'busy', 'toolbar-merge', 'overflow', 'move-menu', 'onebar', 'icon-colors', 'narrow', 'list-width', 'fullscreen', 'select-all', 'filter-menu', 'search-bar', 'advanced-search', 'delete-ask', 'toast', 'filters', 'tag-settings', 'auto-reply', 'settings', 'settings-menu', 'compose', 'compose-fields', 'recipient-chips', 'compose-attachments', 'compose-suggest', 'saved-replies', 'send-later', 'editor-toolbar', 'editor-more', 'editor-colors', 'editor-images', 'guide'],
+		JS  = ['util', 'attachments-common', 'shortcut-tips', 'header', 'flag', 'unsubscribe', 'body-focus', 'color', 'body-watch', 'body-colors', 'body-zoom', 'account', 'shield', 'attachments', 'attachments-layout', 'attachments-actions', 'quick-filters', 'filter-menu', 'search-bar', 'advanced-search', 'messagelist-toolbar', 'busy', 'overflow', 'move-menu', 'select-all', 'delete-ask', 'ask', 'toast', 'undo', 'undo-send', 'tag-prefs', 'tags', 'tag-labels', 'row-preview', 'row-actions', 'list-groups', 'tag-settings', 'auto-reply-banner', 'auto-reply', 'settings-look', 'sidebar', 'favorites', 'sidebar-tags', 'folder-menu', 'folder-window', 'onebar-model', 'onebar', 'narrow', 'filters', 'compose', 'compose-fields', 'attach-reminder', 'compose-attachments', 'compose-attachments-layout', 'editor-toolbar', 'editor-more', 'editor-align', 'editor-fixes', 'compose-close', 'editor-colors', 'editor-images', 'compose-suggest', 'saved-replies-text', 'reply-placeholders', 'saved-replies', 'send-later-password', 'send-later', 'guide-content', 'guide'];
 
 	public function Init() : void
 	{
@@ -77,6 +77,8 @@ class NextcloudModernViewPlugin extends \RainLoop\Plugins\AbstractPlugin
 		$this->addTemplate('templates/PopupsFilter.html');
 		// What's new and the user guide (js/guide.js)
 		$this->addTemplate('templates/PopupsNcmvGuide.html');
+		// Advanced search (js/advanced-search.js)
+		$this->addTemplate('templates/PopupsAdvancedSearch.html');
 		$this->addJsonHook('NcmvGuideSeen', 'DoGuideSeen');
 		// Settings → Tags (js/tag-settings.js, tag-manage.php)
 		$this->addTemplate('templates/SettingsMvTags.html');
