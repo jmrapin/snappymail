@@ -48,19 +48,17 @@
 		</menu>
 	</div>`));
 
-	// core's line, which would show the raw search ("unseen"). Moved above the scrolling part and
-	// styled like the automatic replies line (css/filter-menu.css), which goes above it.
-	desc.setAttribute('data-bind', 'visible: messageListSearchDesc()');
+	// core's line, which would show the raw search ("unseen"). The search box already shows the
+	// searched words, as in Outlook, so the line only names the quick filters, above the scrolling part.
+	desc.setAttribute('data-bind', 'visible: mvSearchDesc');
 	desc.closest('.messageList')?.querySelector(':scope > .b-content')?.before(desc);
-	desc.append(Element.fromHTML('<i class="mi mi-search"></i>'),
-		Element.fromHTML('<span data-bind="text: mvSearchDesc"></span>'),
+	desc.append(Element.fromHTML('<span data-bind="text: mvSearchDesc"></span>'),
 		Element.fromHTML(
 			'<a href="#" data-bind="visible: mvFilterOn, click: mvFilterClear, text: mvFilterClearText"></a>'));
 
 	const describe = search => {
-		const { text, filters } = quick.split(search);
-		return [text && rl.i18n('MESSAGE_LIST/SEARCH_RESULT_FOR', { SEARCH: text }), filters.map(label).join(', ')]
-			.filter(Boolean).join(' · ');
+		const names = quick.split(search).filters.map(label).join(', ');
+		return names && t('FILTER') + ': ' + names;
 	};
 
 	NcModernView.onView('MailMessageList', view => {

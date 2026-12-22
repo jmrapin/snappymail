@@ -6,33 +6,18 @@
 	background: var(--color-primary-element-light, #e5eff4);
 	color: var(--color-element-info, #0077c7);
 }
-/* the same rounded line as "Automatic replies are on" (css/auto-reply.css), in grey */
+/* only with quick filters on: a quiet grey line, lined up with the group headings */
 #rl-app .messageList .listSearchDesc {
 	flex: none;
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 2px 8px;
-	margin: 8px 12px 4px;
-	padding: 6px 12px;
-	border: 1px solid var(--color-border-dark, #dbdbdb);
-	border-radius: var(--border-radius-large, 10px);
-	background: var(--color-main-background, #fff);
-	font-size: 14px;
-	color: var(--color-main-text, #222);
-	overflow-wrap: anywhere;
-}
-#rl-app .messageList .listSearchDesc .mi {
-	width: 18px;
-	height: 18px;
+	align-items: baseline;
+	gap: 2px 12px;
+	padding: 6px 20px 2px;
+	border: 0;
+	font-size: 13px;
 	color: var(--color-text-maxcontrast, #6b6b6b);
-}
-#rl-app .messageList .listSearchDesc a {
-	margin-left: auto;
-}
-/* both lines together: no double gap */
-#rl-app .messageList .mv-away-bar + .listSearchDesc {
-	margin-top: 0;
+	overflow-wrap: anywhere;
 }
 /* knockout's visible binding */
 #rl-app .messageList .listSearchDesc[style*="none"] {
