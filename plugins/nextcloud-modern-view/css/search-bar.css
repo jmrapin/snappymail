@@ -1,0 +1,51 @@
+/*
+ * Nextcloud Modern View: the search box over the mail list (js/search-bar.js). Nextcloud draws
+ * inputs with a 2px dark border; here it is Outlook's rounded grey field with a magnifier inside,
+ * and the filter and sort buttons next to it in grey, so the row stays quiet.
+ */
+#rl-app .messageList .second-toolbar .search-input-wrp {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+}
+#rl-app .messageList .second-toolbar .mv-search-icon {
+	position: absolute;
+	top: 50%;
+	left: 12px;
+	width: 18px;
+	height: 18px;
+	transform: translateY(-50%);
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	pointer-events: none;
+}
+#rl-app .messageList .second-toolbar .inputSearch {
+	width: 100%;
+	height: 36px;
+	min-height: 36px;
+	margin: 0;
+	padding: 0 34px 0 38px;
+	border: 1px solid transparent;
+	border-radius: 18px;
+	background: var(--color-background-dark, #ededed);
+	box-shadow: none;
+	font-size: 14px;
+}
+#rl-app .messageList .second-toolbar .inputSearch:hover {
+	border-color: var(--color-border-dark, #dbdbdb);
+}
+#rl-app .messageList .second-toolbar .inputSearch:focus {
+	border-color: var(--nc-color-primary-element, #00679e);
+	background: var(--color-main-background, #fff);
+	outline: none;
+	box-shadow: none;
+}
+/* core's × to clear a search, inside the round end */
+#rl-app .messageList .second-toolbar .search-input-wrp .closeSearch {
+	top: 2px;
+	right: 4px;
+	height: 32px;
+	border-radius: 16px;
+}
+#rl-app .messageList .second-toolbar .mv-search-sort .mv-btn {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}

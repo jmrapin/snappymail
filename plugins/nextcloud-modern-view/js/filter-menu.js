@@ -3,7 +3,8 @@
  * says what is shown (js/quick-filters.js does the filtering).
  *
  * Core's MailMessageList template is patched before it is bound, as in js/messagelist-toolbar.js,
- * which puts Sort behind this button.
+ * which puts Sort behind this button. Advanced search is at the bottom of the menu: its own button
+ * next to the search box is gone (js/search-bar.js).
  */
 (rl => {
 	if (!rl) {
@@ -42,6 +43,8 @@
 				<a href="#" tabindex="-1" data-bind="click: mvFilterClear"><i class="mi mi-close"></i>
 					<span data-bind="text: mvFilterClearText"></span></a>
 			</li>
+			<li role="presentation"><a href="#" tabindex="-1" data-bind="click: advancedSearchClick">
+				<i class="mi mi-search"></i><span data-i18n="SEARCH/TITLE_ADV"></span></a></li>
 		</menu>
 	</div>`));
 
