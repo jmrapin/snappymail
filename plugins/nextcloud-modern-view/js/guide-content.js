@@ -24,11 +24,19 @@
 			{ key: 'COMPOSE', icon: 'edit' },
 			{ key: 'REPLIES', icon: 'quickreply' },
 			{ key: 'LATER', icon: 'schedule', needs: ['send-later', 'server_sends'] },
-			{ key: 'AWAY', icon: 'reply' }
+			{ key: 'AWAY', icon: 'reply' },
+			{ key: 'RULES', icon: 'filter-list' }
 		],
 
-		// What's new, newest first: [topic or '', GUIDE_NEW_ key]
+		// What's new, newest first: [topic or '', GUIDE_NEW_ key]. A second release on one day is
+		// "YYYY-MM-DD.2": it sorts after the first, and the window shows the day.
 		releases: [
+			{ date: '2026-12-22.2', items: [
+				['AWAY', 'AWAY'],
+				['RULES', 'RULES'],
+				['LIST', 'GROUPS'],
+				['LIST', 'SEARCH']
+			] },
 			{ date: '2026-12-22', items: [
 				['REPLIES', 'PLACEHOLDERS'],
 				['', 'GUIDE'],

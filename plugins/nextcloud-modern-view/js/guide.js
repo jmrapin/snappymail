@@ -35,7 +35,7 @@
 		const when = new Intl.DateTimeFormat(document.documentElement.lang || undefined,
 			{ day: 'numeric', month: 'long', year: 'numeric' });
 		return content.releases.filter(release => release.date > after).map(release => ({
-			when: when.format(new Date(release.date + 'T12:00:00')),
+			when: when.format(new Date(release.date.slice(0, 10) + 'T12:00:00')),
 			items: release.items.filter(([topic]) => !topic || topicOn(topic)).map(([topic, news]) => ({
 				topic,
 				icon: 'mi mi-' + (content.topics.find(item => item.key === topic)?.icon || 'notifications'),

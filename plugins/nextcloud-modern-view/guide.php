@@ -12,7 +12,8 @@ trait NcmvGuide
 		$sKept = (string) ($this->getUserSettings()['guideSeen'] ?? '');
 		$sSeen = (string) $this->jsonParam('seen', '');
 		if (\strlen($sSeen)) {
-			if (!\preg_match('/^\d{4}-\d{2}-\d{2}$/', $sSeen)) {
+			// "2026-12-22", or "2026-12-22.2" for a second release that day (sorts after the first)
+			if (!\preg_match('/^\d{4}-\d{2}-\d{2}(\.\d+)?$/', $sSeen)) {
 				throw new \RainLoop\Exceptions\ClientException(\RainLoop\Notifications::InvalidInputArgument);
 			}
 			if ($sSeen > $sKept) {
