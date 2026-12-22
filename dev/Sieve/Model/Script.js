@@ -58,13 +58,17 @@ function filtersToSieveScript(filters)
 					return '/* @Error: unknown type value ' + type + '*/ false';
 			}
 
+			// "Equal to" an address must not compare the whole header ("Name <a@b>"):
+			// the address test (RFC 5228, no extension) compares the address only
+			const test = ':is' === type ? 'address ' : 'header ';
+
 			switch (field)
 			{
 				case 'From':
-					result += 'header ' + type + ' ["From"]';
+					result += test + type + ' ["From"]';
 					break;
 				case 'Recipient':
-					result += 'header ' + type + ' ["To", "CC"]';
+					result += test + type + ' ["To", "CC"]';
 					break;
 				case 'Subject':
 					result += 'header ' + type + ' ["Subject"]';
