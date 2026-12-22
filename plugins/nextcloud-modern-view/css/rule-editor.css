@@ -124,8 +124,16 @@
 }
 /* core's Checkbox components (Mark as read, Stop processing more rules) line up with the fields */
 #rl-app .mv-flt-rule .mv-flt-action-fields .e-checkbox {
-	margin: 6px 0 0;
-	padding-left: 0;
+	min-height: 34px;
+	/* the box lines up with the fields; the hover band reaches out around it */
+	margin: 4px 0 0 -10px;
+	padding: 4px 10px;
+	border-radius: var(--border-radius-element, 8px);
+}
+/* the theme's hover is a coloured pill; here a quiet band, as on the other settings pages */
+#rl-app .mv-flt-rule .mv-flt-action-fields .e-checkbox.material-design:hover,
+#rl-app .mv-flt-rule .mv-flt-action-fields .e-checkbox.material-design:focus-within {
+	background: var(--color-background-hover, #f5f5f5);
 }
 /* in the page (Settings → Filters): the buttons under the form, Save first, as Outlook */
 #rl-app .mv-rule-place .mv-flt-footer {
