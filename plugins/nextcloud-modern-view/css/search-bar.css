@@ -49,3 +49,12 @@
 #rl-app .messageList .second-toolbar .mv-search-sort .mv-btn {
 	color: var(--color-text-maxcontrast, #6b6b6b);
 }
+/* core frames the list and rounds the top of the search row (MessageList.less); under the action
+   bar that drew a second, rounded line above the search box. The bar's own line is enough. */
+#rl-app #V-MailMessageList .messageList,
+#rl-app #V-MailMessageList .messageList .second-toolbar {
+	border-top: 0 !important;
+	border-left: 0;
+	border-right: 0;
+	border-radius: 0 !important;
+}
