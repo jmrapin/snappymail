@@ -2,7 +2,7 @@
 	Nextcloud Modern View: one rule (replaces core's PopupsFilter). Settings → Filters shows its
 	content in the page (js/rules-page.js); Settings → Sieve scripts opens it as a window.
 	Outlook's three numbered steps: the name, "When a message arrives" (the conditions) and "Do this"
-	(the action). A step's number becomes a green tick once the step is complete (js/filters.js).
+	(the action). A step's number fills with colour once the step is complete (js/filters.js).
 	The condition and action rows are core's SettingsFiltersCondition* / SettingsFiltersAction*
 	templates; css/rule-editor.css lays them out.
 	Texts are bindings, not data-i18n: "with: filter" re-renders and would lose those.
@@ -13,7 +13,7 @@
 </header>
 <form id="sieve-script-filter" class="modal-body mv-flt-rule" spellcheck="false" data-bind="submit: saveFilter, with: filter">
 	<div class="mv-flt-step" data-bind="css: { 'mv-done': $root.mvStep1Done }">
-		<span class="mv-flt-num"><span class="mv-flt-digit">1</span><i class="mi mi-check"></i></span>
+		<span class="mv-flt-num">1</span>
 		<div class="mv-flt-step-body control-group" data-bind="css: { 'error': nameError }">
 			<div class="mv-flt-section-head" data-bind="text: $root.mvT('MODERN_VIEW/RULE_STEP_NAME')"></div>
 			<input type="text" class="mv-flt-name" data-bind="value: name, valueUpdate: 'input', attr: { placeholder: $root.mvT('MODERN_VIEW/RULE_NAME_PLACEHOLDER') }"
@@ -22,7 +22,7 @@
 	</div>
 
 	<div class="mv-flt-step" data-bind="css: { 'mv-done': $root.mvStep2Done }">
-		<span class="mv-flt-num"><span class="mv-flt-digit">2</span><i class="mi mi-check"></i></span>
+		<span class="mv-flt-num">2</span>
 		<div class="mv-flt-step-body">
 			<div class="mv-flt-section-head" data-bind="text: $root.mvT('MODERN_VIEW/FILTERS_WHEN')"></div>
 			<div class="mv-flt-match" data-bind="visible: $root.mvManyConditions">
@@ -40,7 +40,7 @@
 	</div>
 
 	<div class="mv-flt-step" data-bind="css: { 'mv-done': $root.mvStep3Done }">
-		<span class="mv-flt-num"><span class="mv-flt-digit">3</span><i class="mi mi-check"></i></span>
+		<span class="mv-flt-num">3</span>
 		<div class="mv-flt-step-body">
 			<div class="mv-flt-section-head" data-bind="text: $root.mvT('MODERN_VIEW/FILTERS_DO')"></div>
 			<div class="mv-flt-action">

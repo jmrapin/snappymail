@@ -1,6 +1,6 @@
 /*
  * Nextcloud Modern View: the rule window (templates/PopupsFilter.html), in Outlook's numbered steps:
- * 1 the name, 2 the conditions, 3 the action. A number becomes a green tick once its step is complete
+ * 1 the name, 2 the conditions, 3 the action. A number fills with colour once its step is complete
  * (js/filters.js). Core's condition and action templates sit inside the steps.
  */
 
@@ -25,22 +25,11 @@
 	font-size: 15px;
 	font-weight: 600;
 }
-#rl-app .mv-flt-num .mi-check {
-	display: none;
-	width: 20px;
-	height: 20px;
-}
-/* complete: a tick on the colour of done things (Nextcloud's success green) */
+/* complete: filled with the app's colour, as Save */
 #rl-app .mv-flt-step.mv-done .mv-flt-num {
-	border-color: var(--color-success, #2d7b41);
-	background: var(--color-success, #2d7b41);
-	color: #fff;
-}
-#rl-app .mv-flt-step.mv-done .mv-flt-digit {
-	display: none;
-}
-#rl-app .mv-flt-step.mv-done .mv-flt-num .mi-check {
-	display: block;
+	border-color: var(--nc-color-primary-element, #00679e);
+	background: var(--nc-color-primary-element, #00679e);
+	color: var(--nc-color-primary-element-text, #fff);
 }
 #rl-app .mv-flt-step-body {
 	flex: 1;
