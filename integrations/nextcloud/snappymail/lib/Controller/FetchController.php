@@ -121,9 +121,17 @@ class FetchController extends Controller
 //				$sUser = $this->userSession->getUser()?->getUID();
 				if ($sUser) {
 					$sEmail = $_POST['snappymail-email'];
-					$this->config->setUserValue($sUser, 'snappymail', 'snappymail-email', $sEmail);
-
 					$sPass = $_POST['snappymail-password'];
+					$sError = $this->personalError($sUser, $sEmail, $sPass);
+					if ($sError) {
+						return new JSONResponse([
+							'status' => 'error',
+							'Message' => $sError,
+							'Email' => $sEmail
+						]);
+					}
+
+					$this->config->setUserValue($sUser, 'snappymail', 'snappymail-email', $sEmail);
 					if ('******' !== $sPass) {
 						$this->config->setUserValue($sUser, 'snappymail', 'passphrase',
 							$sPass ? SnappyMailHelper::encodePassword($sPass, \md5($sEmail)) : '');
@@ -158,5 +166,29 @@ class FetchController extends Controller
 			]);
 		}
 	}
-}
 
+	/**
+	 * Why these personal settings can't be saved, or '' when they can.
+	 * The form shows a stored passphrase as '******'. That passphrase is encrypted with the
+	 * email address as salt, so it can't be kept when the address changes.
+	 */
+	private function personalError(string $sUser, string $sEmail, #[\SensitiveParameter] string $sPass): string
+	{
+		if ('' === $sEmail && '' === $sPass) {
+			// Both boxes cleared: remove the stored login
+			return '';
+		}
+		if ('' === $sEmail) {
+			return $this->l10n->t('Enter your email address. To remove the saved login, clear both boxes.');
+		}
+		if ('' === $sPass) {
+			return $this->l10n->t('Enter your password. To remove the saved login, clear both boxes.');
+		}
+		if ('******' === $sPass
+		 && $sEmail !== $this->config->getUserValue($sUser, 'snappymail', 'snappymail-email')
+		) {
+			return $this->l10n->t('Enter the password for this email address too.');
+		}
+		return '';
+	}
+}
